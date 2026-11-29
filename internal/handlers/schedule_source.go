@@ -396,7 +396,8 @@ func scheduleSourceEngine(client apeks.Backend) string {
 
 // ScheduleSyncGroupsAPI — POST /api/schedule/source/groups.
 //
-// Тянет каталог групп целиком (один запрос источника) и дополняет базу.
+// Тянет каталог групп целиком (один запрос источника) и ставит его вместо
+// прежнего: вместе со старыми копиями одноимённых групп уходят их пары.
 func (h *Handlers) ScheduleSyncGroupsAPI(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		methodNotAllowed(w)
@@ -433,7 +434,7 @@ func (h *Handlers) ScheduleSyncGroupsAPI(w http.ResponseWriter, r *http.Request)
 		})
 	}
 
-	added, err := h.ScheduleSource.UpsertGroups(r.Context(), apeks.Source, rows)
+	added, removed, err := h.ScheduleSource.UpsertGroups(r.Context(), apeks.Source, rows)
 	if err != nil {
 		h.recordAudit(r, auditWrite{
 			action:     store.AuditScheduleGroupsSync,
@@ -450,7 +451,7 @@ func (h *Handlers) ScheduleSyncGroupsAPI(w http.ResponseWriter, r *http.Request)
 		action:     store.AuditScheduleGroupsSync,
 		actor:      user,
 		targetType: "schedule_source",
-		detail:     fmt.Sprintf("source=%s fetched=%d added=%d", apeks.Source, len(rows), added),
+		detail:     fmt.Sprintf("source=%s fetched=%d added=%d removed=%d", apeks.Source, len(rows), added, removed),
 		ok:         true,
 	})
 
@@ -458,6 +459,7 @@ func (h *Handlers) ScheduleSyncGroupsAPI(w http.ResponseWriter, r *http.Request)
 		"source":  apeks.Source,
 		"fetched": len(rows),
 		"added":   added,
+		"removed": removed,
 	})
 }
 

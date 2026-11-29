@@ -456,13 +456,27 @@ func TestFlexAndFlagDecoding(t *testing.T) {
 func TestParseGroupsOnLiveExcerpt(t *testing.T) {
 	groups := parseGroupsFixture(t)
 
-	if len(groups) != 13 {
-		t.Errorf("групп %d, ожидалось 13 (срез живого ответа)", len(groups))
+	if len(groups) != 11 {
+		t.Errorf("групп %d, ожидалось 11 (срез живого ответа без старых копий)", len(groups))
 	}
 
 	byID := make(map[string]Group, len(groups))
+	byName := make(map[string]int, len(groups))
 	for _, group := range groups {
 		byID[group.ID] = group
+		byName[group.Name]++
+	}
+	for name, count := range byName {
+		if count != 1 {
+			t.Errorf("группа %q осталась в каталоге %d раз", name, count)
+		}
+	}
+	// «Б-Арх-11» в фикстуре висит и в 1, и во 2 курсе: по имени это 1 курс.
+	if group, ok := byID["837"]; !ok || group.Course != "1 курс" {
+		t.Errorf("группа 837 (Б-Арх-11): %+v, ожидался 1 курс", group)
+	}
+	if _, ok := byID["262"]; ok {
+		t.Error("старая копия 262 (Б-Арх-11 во 2 курсе) не удалена")
 	}
 
 	// Пустой отдел не должен был ни уронить разбор, ни породить пустую строку.
@@ -483,6 +497,72 @@ func TestParseGroupsOnLiveExcerpt(t *testing.T) {
 	}
 	if byID[want.ID] != want {
 		t.Errorf("группа 494: %+v, ожидалось %+v", byID[want.ID], want)
+	}
+}
+
+// TestParseGroupsDropsStaleCourseCopies — правило «имя задаёт курс» на всех
+// формах хвоста: «-11», одиночное «-1», совпавший курс у двух карточек и случай,
+// когда ни одна карточка не совпала с именем.
+func TestParseGroupsDropsStaleCourseCopies(t *testing.T) {
+	tree := map[string]any{}
+	add := func(department, course, id, name, public string, students any) {
+		dep, ok := tree[department].(map[string]any)
+		if !ok {
+			dep = map[string]any{"name": department, "items": map[string]any{}}
+			tree[department] = dep
+		}
+		courses := dep["items"].(map[string]any)
+		node, ok := courses[course].(map[string]any)
+		if !ok {
+			node = map[string]any{"name": course, "items": map[string]any{}}
+			courses[course] = node
+		}
+		node["items"].(map[string]any)[id] = map[string]any{
+			"id": id, "name": name, "name_public": public, "student_count": students,
+		}
+	}
+
+	add("Институт", "1 курс", "838", "Б-ИСиТ-11", "Б-ИСиТ-11", 30)
+	add("Институт", "2 курс", "263", "Б-ИСиТ-11", "Б-ИСиТ-11", 4)
+	add("Институт", "1 курс", "793", "О-Акушерство-1", "О-Акушерство-1", 4)
+	add("Институт", "2 курс", "396", "О-Акушерство-1", "О-Акушерство-1", nil)
+	add("Институт", "5 курс", "740", "Б-ПРЛ-51", "Б-ПРЛ-51", 23)
+	add("Институт", "5 курс", "913", "Б-ПРЛ-51", "", nil)
+	add("Институт", "2 курс", "334", "Б-ПРИЯ-12", "Б-ПРИЯ-12", nil)
+	add("Институт", "5 курс", "883", "Б-ПРИЯ-12", "Б-ПРИЯ-12", 3)
+	add("Институт", "3 курс", "494", "Б-ИСиТ-22", "Б-ИСиТ-22", 31)
+
+	raw, err := json.Marshal(map[string]any{"groups": tree})
+	if err != nil {
+		t.Fatalf("собрать фикстуру: %v", err)
+	}
+	groups, err := ParseGroups(raw)
+	if err != nil {
+		t.Fatalf("ParseGroups: %v", err)
+	}
+	if len(groups) != 5 {
+		t.Fatalf("групп %d, ожидалось 5: %+v", len(groups), groups)
+	}
+
+	byID := make(map[string]Group, len(groups))
+	for _, group := range groups {
+		byID[group.ID] = group
+	}
+	for id, course := range map[string]string{
+		"838": "1 курс", // Б-ИСиТ-11: курс из имени
+		"793": "1 курс", // О-Акушерство-1: одиночная цифра тоже курс
+		"740": "5 курс", // две карточки в 5 курсе — держим непустую
+		"334": "2 курс", // Б-ПРИЯ-12: ближайший курс, хотя имя говорит 1
+		"494": "3 курс", // одиночная группа не трогается
+	} {
+		if group, ok := byID[id]; !ok || group.Course != course {
+			t.Errorf("группа %s: %+v, ожидался курс %q", id, group, course)
+		}
+	}
+	for _, id := range []string{"263", "396", "913", "883"} {
+		if _, ok := byID[id]; ok {
+			t.Errorf("лишняя копия %s осталась", id)
+		}
 	}
 }
 

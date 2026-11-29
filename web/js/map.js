@@ -136,14 +136,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function palette() {
         return {
-            lessons: token("--active-line", "#173ea3"),
-            events: token("--teal", "#155e5c"),
-            edge: token("--ink", "#232a3b"),
+            lessons: token("--active-line", "#757575"),
+            events: token("--teal", "#1A1A1A"),
+            edge: token("--ink", "#1A1A1A"),
             // Обводка выбранной точки. Отдельный цвет, а не цвет слоя: выбор
             // должен быть отличим и на синем слое пар, и на бирюзовом событий.
             // Тёмный ореол вокруг неё рисует CSS (.map-marker-focus) — у
             // подложки карт свой цвет, которого у нас нет.
-            focus: token("--map-focus", "#fbbf24"),
+            focus: token("--map-focus", "#F5F5F5"),
         };
     }
 

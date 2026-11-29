@@ -21,6 +21,80 @@ class GroupInfo:
     name: str
     department: str = ""
     course: str = ""
+    # Эти поля участвуют только в выборе «живой» строки среди одноимённых;
+    # в JSON для Go-моста они не попадают (см. emit_groups в fetch.py).
+    name_public: str = ""
+    students: int | None = None
+
+
+def expected_course(name: str) -> int | None:
+    """Курс, зашитый в имя группы.
+
+    Хвост имени — либо «-1», либо «-11», «-22/1» и т.п. Первая цифра хвоста
+    и есть курс: «Б-ИСиТ-11» = 1 курс, 1 подгруппа. Хвост «/1» — номер
+    подгруппы, к курсу отношения не имеет и отбрасывается.
+    """
+    tail = str(name or "").strip().split("/")[0]
+    dash = tail.rfind("-")
+    digits = tail[dash + 1:] if dash >= 0 else tail
+    if not digits or not digits.isdigit():
+        return None
+    return int(digits[0])
+
+
+def listed_course(course: str) -> int | None:
+    """Число из подписи узла «1 курс» / «5 курс»."""
+    text = str(course or "").strip()
+    digits = ""
+    for char in text:
+        if not char.isdigit():
+            break
+        digits += char
+    return int(digits) if digits else None
+
+
+def _rank(group: GroupInfo) -> tuple[int, int, bool, bool, int]:
+    """Насколько строка похожа на настоящую группу (больше — лучше).
+
+    1. Курс дерева совпадает с курсом из имени — главный признак: источник
+       держит одно и то же имя в нескольких курсах как старые копии группы.
+    2. Если совпадения нет, берём ближайший курс: «Б-ПРИЯ-12» записан в
+       2 и 5 курсах, а по имени он первый — живая копия всё равно вторая.
+    3. public-имя и число студентов добирают редкие случаи, когда курс
+       совпадает у двух строк (например, пустая карточка в 5 курсе рядом
+       с настоящей).
+    """
+    expected = expected_course(group.name)
+    actual = listed_course(group.course)
+    if expected is None or actual is None:
+        match, distance = 0, -99
+    else:
+        match = int(actual == expected)
+        distance = -abs(actual - expected)
+    return (match, distance, bool(group.name_public),
+            group.students is not None, group.students or 0)
+
+
+def dedupe_groups(rows: list[GroupInfo]) -> list[GroupInfo]:
+    """Оставляет по одной строке на (институт, имя) группы.
+
+    Порядок вывода — порядок источника среди оставленных строк: на странице
+    список читается как есть, и перестановка для админа выглядела бы как
+    «каталог переехал».
+    """
+    best: dict[tuple[str, str], int] = {}
+    for index, group in enumerate(rows):
+        key = (group.department, group.name)
+        current = best.get(key)
+        if current is None:
+            best[key] = index
+            continue
+        rank, current_rank = _rank(group), _rank(rows[current])
+        if rank > current_rank or (rank == current_rank and group.id < rows[current].id):
+            best[key] = index
+
+    kept = set(best.values())
+    return [group for index, group in enumerate(rows) if index in kept]
 
 
 def groups_from_data(data: dict[str, Any]) -> list[GroupInfo]:
@@ -61,5 +135,13 @@ def groups_from_data(data: dict[str, Any]) -> list[GroupInfo]:
                 gid = group.get("id")
                 name = group.get("name")
                 if gid is not None and name:
-                    result.append(GroupInfo(str(gid), str(name), department_name, course_name))
-    return result
+                    students = group.get("student_count")
+                    try:
+                        students = int(students) if students is not None else None
+                    except (TypeError, ValueError):
+                        students = None
+                    result.append(GroupInfo(
+                        str(gid), str(name), department_name, course_name,
+                        str(group.get("name_public") or ""), students,
+                    ))
+    return dedupe_groups(result)

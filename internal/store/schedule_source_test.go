@@ -83,7 +83,7 @@ func lesson(externalID, dayKey string) store.SourceLesson {
 func mustGroups(t *testing.T, s *store.ScheduleSourceStore, groups ...store.SourceGroup) int {
 	t.Helper()
 
-	added, err := s.UpsertGroups(context.Background(), testSource, groups)
+	added, _, err := s.UpsertGroups(context.Background(), testSource, groups)
 	if err != nil {
 		t.Fatalf("UpsertGroups: %v", err)
 	}
@@ -116,12 +116,16 @@ func TestUpsertGroupsCountsOnlyNew(t *testing.T) {
 
 	// Повторная синхронизация того же каталога не должна выглядеть как «ничего
 	// не произошло»: количество новых — 0, но строки при этом обновляются.
-	added = mustGroups(t, s,
-		store.SourceGroup{ExternalID: "494", Name: "Б-ИСиТ-22 (переименована)"},
-		store.SourceGroup{ExternalID: "496", Name: "Б-ПИ-31"},
-	)
-	if added != 1 {
-		t.Fatalf("вторая синхронизация: добавлено %d, ожидалось 1", added)
+	// Группы 495 в новом ответе нет — она уходит вместе со старыми копиями.
+	added, removed, err := s.UpsertGroups(ctx, testSource, []store.SourceGroup{
+		{ExternalID: "494", Name: "Б-ИСиТ-22 (переименована)"},
+		{ExternalID: "496", Name: "Б-ПИ-31"},
+	})
+	if err != nil {
+		t.Fatalf("вторая синхронизация: %v", err)
+	}
+	if added != 1 || removed != 1 {
+		t.Fatalf("вторая синхронизация: добавлено %d, убрано %d; ожидалось 1 и 1", added, removed)
 	}
 
 	var name string
@@ -138,8 +142,49 @@ func TestUpsertGroupsCountsOnlyNew(t *testing.T) {
 	if err := db.QueryRowContext(ctx, `SELECT COUNT(*) FROM schedule_source_groups`).Scan(&count); err != nil {
 		t.Fatalf("посчитать группы: %v", err)
 	}
-	if count != 3 {
-		t.Fatalf("в каталоге %d групп, ожидалось 3", count)
+	if count != 2 {
+		t.Fatalf("в каталоге %d групп, ожидалось 2 (495 убрана)", count)
+	}
+}
+
+// TestUpsertGroupsPrunesStaleCatalogue — синхронизация full snapshot убирает
+// старые копии групп и всё, что было под ними импортировано: иначе дубли
+// остались бы в подсказке и в сводке карты после чистки парсера.
+func TestUpsertGroupsPrunesStaleCatalogue(t *testing.T) {
+	s, db := newSourceStore(t)
+	ctx := context.Background()
+
+	mustGroups(t, s,
+		store.SourceGroup{ExternalID: "838", Name: "Б-ИСиТ-11", Course: "1 курс"},
+		store.SourceGroup{ExternalID: "263", Name: "Б-ИСиТ-11", Course: "2 курс"},
+	)
+	mustImport(t, s, "263", 11, 2026, lesson("x1", "20261102"))
+
+	added, removed, err := s.UpsertGroups(ctx, testSource, []store.SourceGroup{
+		{ExternalID: "838", Name: "Б-ИСиТ-11", Course: "1 курс"},
+	})
+	if err != nil {
+		t.Fatalf("синхронизация после дедупликации: %v", err)
+	}
+	if added != 0 || removed != 1 {
+		t.Fatalf("добавлено %d, убрано %d; ожидалось 0 и 1", added, removed)
+	}
+
+	for _, query := range []string{
+		`SELECT COUNT(*) FROM schedule_source_groups WHERE source = ? AND external_id = '263'`,
+		`SELECT COUNT(*) FROM schedule_source_lessons WHERE source = ? AND group_ext_id = '263'`,
+		`SELECT COUNT(*) FROM schedule_source_months WHERE source = ? AND group_ext_id = '263'`,
+	} {
+		var count int
+		if err := db.QueryRowContext(ctx, query, testSource).Scan(&count); err != nil {
+			t.Fatalf("посчитать остатки: %v", err)
+		}
+		if count != 0 {
+			t.Errorf("после чистки осталось %d строк по запросу %s", count, query)
+		}
+	}
+	if _, err := s.ResolveGroup(ctx, testSource, "Б-ИСиТ-11"); err != nil {
+		t.Fatalf("имя группы после чистки не разрешается: %v", err)
 	}
 }
 
@@ -147,17 +192,17 @@ func TestUpsertGroupsRejectsGarbage(t *testing.T) {
 	s, _ := newSourceStore(t)
 	ctx := context.Background()
 
-	if _, err := s.UpsertGroups(ctx, "  ", []store.SourceGroup{{ExternalID: "1", Name: "X"}}); err == nil {
+	if _, _, err := s.UpsertGroups(ctx, "  ", []store.SourceGroup{{ExternalID: "1", Name: "X"}}); err == nil {
 		t.Fatal("пустое имя источника принято")
 	}
-	if _, err := s.UpsertGroups(ctx, testSource, nil); err == nil {
+	if _, _, err := s.UpsertGroups(ctx, testSource, nil); err == nil {
 		t.Fatal("пустой каталог принят — синхронизация молча «удалась»")
 	}
 
 	// Узлы без id или без имени пропускаются, как их пропускает парсер, но
 	// остальной каталог всё равно сохраняется: одна кривая строка не должна
 	// отменять импорт 587 групп.
-	added, err := s.UpsertGroups(ctx, testSource, []store.SourceGroup{
+	added, _, err := s.UpsertGroups(ctx, testSource, []store.SourceGroup{
 		{ExternalID: "", Name: "Без id"},
 		{ExternalID: "500", Name: "   "},
 		{ExternalID: "501", Name: "Б-ИСиТ-22"},

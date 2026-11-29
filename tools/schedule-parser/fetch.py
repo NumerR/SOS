@@ -37,6 +37,23 @@ from pathlib import Path
 
 from parser import ScheduleParser, lessons_to_dicts
 
+# JSON печатается с ensure_ascii=False, а кодировка stdout на Windows берётся из
+# локали (cp1251/cp866), не из UTF-8. Тогда en dash «–» из parser.py уезжает
+# байтом 0x96, и читающая сторона видит «08:30 ? 10:05»: начало и конец пары не
+# разбираются. Сервер дополнительно задаёт PYTHONIOENCODING=utf-8 дочернему
+# процессу, но ручной запуск (`python fetch.py ...`) должен быть таким же
+# честным — поэтому поток переключается здесь.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+# stderr переключается по той же причине: сообщение об ошибке печатается
+# по-русски, и в локали без UTF-8 оно уезжает в cp1251/cp866. Читающий конец
+# (Go-мост и договорной прогон) декодирует поток как UTF-8, поэтому байт 0xed
+# или 0x96 роняет не сообщение, а сам разбор потока — и вместо текста ошибки
+# читатель получает пустую строку.
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
 
 def fail(message: str, code: int = 1) -> None:
     print(message, file=sys.stderr)

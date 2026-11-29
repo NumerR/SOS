@@ -201,22 +201,31 @@ type SourceLesson struct {
 	ImportedAt   int64  `json:"imported_at"`
 }
 
-// UpsertGroups сохраняет каталог групп.
+// UpsertGroups сохраняет каталог групп и убирает из базы те, которых больше
+// нет в полном ответе источника.
 //
-// Возвращает количество записей, которых в базе не было, — админу важно видеть
-// «добавлено 12 групп», а не голое «ок»: синхронизация запускается вручную, и
+// Удаление — не косметика: парсер убирает старые копии одноимённых групп (см.
+// apeks.ParseGroups), и без prune они остались бы в каталоге, в подсказке
+// админа и в сводке карты. Вместе со строкой группы уходят её пары и покрытие
+// месяцев — иначе осиротевшие данные продолжали бы считаться в статистике.
+// Каталог приходит целиком, поэтому «чего нет в списке — того нет и в вузе»
+// здесь безопасно; пустой список отвергается ниже, чтобы сбой источника не
+// превратился в очистку базы.
+//
+// Возвращает добавленные и удалённые строки: админу важно видеть не голое
+// «ок», а «добавлено 12, убрано 240» — синхронизация запускается вручную, и
 // тишина неотличима от сбоя.
-func (s *ScheduleSourceStore) UpsertGroups(ctx context.Context, source string, groups []SourceGroup) (int, error) {
+func (s *ScheduleSourceStore) UpsertGroups(ctx context.Context, source string, groups []SourceGroup) (added, removed int, err error) {
 	if strings.TrimSpace(source) == "" {
-		return 0, errors.New("store: пустое имя источника расписания")
+		return 0, 0, errors.New("store: пустое имя источника расписания")
 	}
 	if len(groups) == 0 {
-		return 0, errors.New("store: пустой каталог групп не сохраняется")
+		return 0, 0, errors.New("store: пустой каталог групп не сохраняется")
 	}
 
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return 0, fmt.Errorf("store: начать транзакцию каталога групп: %w", err)
+		return 0, 0, fmt.Errorf("store: начать транзакцию каталога групп: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 
@@ -230,12 +239,12 @@ func (s *ScheduleSourceStore) UpsertGroups(ctx context.Context, source string, g
 			updated_at = excluded.updated_at
 	`)
 	if err != nil {
-		return 0, fmt.Errorf("store: подготовить запись группы: %w", err)
+		return 0, 0, fmt.Errorf("store: подготовить запись группы: %w", err)
 	}
 	defer stmt.Close()
 
-	added := 0
 	now := time.Now().Unix()
+	fetched := make(map[string]struct{}, len(groups))
 
 	for _, group := range groups {
 		externalID := trim(group.ExternalID, maxScheduleNameLength)
@@ -245,6 +254,7 @@ func (s *ScheduleSourceStore) UpsertGroups(ctx context.Context, source string, g
 			// как и парсер.
 			continue
 		}
+		fetched[externalID] = struct{}{}
 
 		var exists int
 		err := tx.QueryRowContext(ctx,
@@ -252,7 +262,7 @@ func (s *ScheduleSourceStore) UpsertGroups(ctx context.Context, source string, g
 			source, externalID,
 		).Scan(&exists)
 		if err != nil {
-			return 0, fmt.Errorf("store: проверить группу %s: %w", externalID, err)
+			return 0, 0, fmt.Errorf("store: проверить группу %s: %w", externalID, err)
 		}
 		if exists == 0 {
 			added++
@@ -264,15 +274,53 @@ func (s *ScheduleSourceStore) UpsertGroups(ctx context.Context, source string, g
 			trim(group.Course, maxScheduleTextLength),
 			now,
 		); err != nil {
-			return 0, fmt.Errorf("store: записать группу %s: %w", externalID, err)
+			return 0, 0, fmt.Errorf("store: записать группу %s: %w", externalID, err)
 		}
 	}
 
-	if err := tx.Commit(); err != nil {
-		return 0, fmt.Errorf("store: зафиксировать каталог групп: %w", err)
+	// Сначала собрали все id, которых нет в ответе, и только потом удаляем:
+	// править таблицу, по которой ещё идёт курсор, нельзя.
+	var stale []string
+	rows, err := tx.QueryContext(ctx,
+		`SELECT external_id FROM schedule_source_groups WHERE source = ?`, source,
+	)
+	if err != nil {
+		return 0, 0, fmt.Errorf("store: прочитать каталог для чистки: %w", err)
+	}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			_ = rows.Close()
+			return 0, 0, fmt.Errorf("store: разобрать id группы: %w", err)
+		}
+		if _, ok := fetched[id]; !ok {
+			stale = append(stale, id)
+		}
+	}
+	err = rows.Err()
+	_ = rows.Close()
+	if err != nil {
+		return 0, 0, fmt.Errorf("store: прочитать каталог для чистки: %w", err)
 	}
 
-	return added, nil
+	for _, id := range stale {
+		for _, query := range []string{
+			`DELETE FROM schedule_source_lessons WHERE source = ? AND group_ext_id = ?`,
+			`DELETE FROM schedule_source_months WHERE source = ? AND group_ext_id = ?`,
+			`DELETE FROM schedule_source_groups WHERE source = ? AND external_id = ?`,
+		} {
+			if _, err := tx.ExecContext(ctx, query, source, id); err != nil {
+				return 0, 0, fmt.Errorf("store: убрать устаревшую группу %s: %w", id, err)
+			}
+		}
+		removed++
+	}
+
+	if err := tx.Commit(); err != nil {
+		return 0, 0, fmt.Errorf("store: зафиксировать каталог групп: %w", err)
+	}
+
+	return added, removed, nil
 }
 
 // ListGroups — группы каталога, опционально отфильтрованные подстрокой имени.

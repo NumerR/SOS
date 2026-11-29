@@ -610,10 +610,11 @@ func TestScheduleMapResolvesGroupByName(t *testing.T) {
 
 func TestScheduleMapGroupErrorsNameTheGroup(t *testing.T) {
 	e := mainMapEnv(t)
-	// Две группы с одинаковым названием — состояние, которое импорт источника
-	// допускает: выбрать по имени нельзя, и ответ с «первой попавшейся» показал
-	// бы расписание не той группы.
-	e.seedCatalog(t, store.SourceGroup{ExternalID: "495", Name: "Б-ИСиТ-22"})
+	// Две группы с одинаковым названием — состояние, которое могло остаться от
+	// старой синхронизации: выбрать по имени нельзя, и ответ с «первой попавшейся»
+	// показал бы расписание не той группы. Добавляем напрямую, потому что новая
+	// полная синхронизация такие пары убирает ещё на уровне парсера.
+	e.seedCatalogKeeping(t, store.SourceGroup{ExternalID: "495", Name: "Б-ИСиТ-22"})
 	e.seedMonth(t, "495", 11, 2026, mapLesson("c1", 20261102, 1, "к. 1/100"))
 
 	unknown := mapQuery(e.h, "/api/schedule/map?group=999")

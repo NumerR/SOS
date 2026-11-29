@@ -180,7 +180,9 @@ for (const page of pages) {
     }
     pageScripts.push(file);
 
-    const name = file.slice(JS_DIR.length + 1);
+    // path.join даёт на Windows обратные слеши, а jsFiles перечисляет прямые:
+    // без приведения ключей к одному виду core-скрипты выглядят неподключёнными.
+    const name = file.slice(JS_DIR.length + 1).replaceAll("\\", "/");
     if (!referenced.has(name)) referenced.set(name, []);
     referenced.get(name).push(page);
   }
@@ -205,7 +207,7 @@ for (const page of pages) {
     const source = readFileSync(scriptPath, "utf8");
     // Скрипт может сам создавать разметку с id — они тоже считаются объявленными.
     for (const id of matches(ID_DECLARATION, source)) declared.add(id);
-    if (scriptPath.endsWith(posix.join("core", "layout.js"))) {
+    if (scriptPath.replaceAll("\\", "/").endsWith(posix.join("core", "layout.js"))) {
       for (const id of matches(LAYOUT_ID_FIELD, source)) declared.add(id);
     }
   }
@@ -357,20 +359,20 @@ const CONTRAST_PAIRS = [
   ["--ok", "--ok-tint", 4.5, "текст успеха"],
   ["--danger", "--danger-tint", 4.5, "текст отказа"],
   ["--danger", "--parchment", 4.5, "красный текст на фоне страницы (`.modal-close:hover` — на tint)"],
-  ["#f5f0e6", "--teal", 4.5, "подпись синей кнопки"],
-  ["#f5f0e6", "--danger-btn", 4.5, "подпись кнопки удаления (заливка `--danger-btn`)"],
-  ["#f5f0e6", "--danger-btn-hover", 4.5, "подпись кнопки удаления в `:hover`"],
+  ["#F5F5F5", "--teal", 4.5, "подпись основной кнопки"],
+  ["#F5F5F5", "--danger-btn", 4.5, "подпись кнопки удаления (заливка `--danger-btn`)"],
+  ["#F5F5F5", "--danger-btn-hover", 4.5, "подпись кнопки удаления в `:hover`"],
   ["--pending-ink", "--pending-bg", 4.5, "плашка «не начата» и строка источника «архив · обновляем»"],
   ["--active-ink", "--active-bg", 4.5, "плашка «идёт»"],
   ["--done-ink", "--done-bg", 4.5, "плашка «закончена»"],
   ["--fresh-ink", "--fresh-bg", 4.5, "плашка источника «свежее» / «привезено сейчас»"],
   ["--none-ink", "--none-bg", 4.5, "плашка источника «показать нечего»"],
-  ["#f5f0e6", "--teal-hover", 4.5, "подпись синей кнопки в `:hover`"],
-  ["#f5f0e6", "--teal-press", 4.5, "подпись синей кнопки в `:active`"],
-  ["#f4efe4", "--teal", 4.5, "логотип в шапке и skip-link в фокусе"],
-  ["#f3eee3", "--teal", 4.5, "подпись чипа `.chip`"],
-  ["#f3eee3", "--teal-hover", 4.5, "подпись выбранного чипа навигации в `:hover`"],
-  ["#f1ece1", "--teal", 4.5, "текст баннера `.alert`"],
+  ["#F5F5F5", "--teal-hover", 4.5, "подпись основной кнопки в `:hover`"],
+  ["#F5F5F5", "--teal-press", 4.5, "подпись основной кнопки в `:active`"],
+  ["#F4F4F4", "--teal", 4.5, "логотип в шапке и skip-link в фокусе"],
+  ["#F3F3F3", "--teal", 4.5, "подпись чипа `.chip`"],
+  ["#F3F3F3", "--teal-hover", 4.5, "подпись выбранного чипа навигации в `:hover`"],
+  ["#F1F1F1", "--teal", 4.5, "текст баннера `.alert`"],
   ["--line-strong", "--parchment", 3.0, "граница поля ввода"],
   ["--line-strong", "--surface", 3.0, "граница поля ввода на панели"],
   ["--map-focus", "--active-line", 3.0, "обводка выбранной точки поверх заливки слоя пар (ADR-0045)"],
@@ -381,12 +383,12 @@ const CONTRAST_PAIRS = [
 // Пары, которые сознательно не держат порог. Причина обязана быть проверяемой:
 // WCAG освобождает неактивные компоненты (1.4.3), а не «не понравилось значение».
 const CONTRAST_EXEMPT = [
-  ["#99a3b6", "--parchment-deep", "текст отключённой кнопки: 1,74:1, но `disabled` в этом проекте — " +
+  ["#8A8A8A", "--parchment-deep", "текст отключённой кнопки: 2,85:1, но `disabled` в этом проекте — " +
     "только состояние отправки, где `.btn.is-loading { color: transparent }` и спиннер вместо подписи"],
 ];
 
 const contrastNotes = [];
-// Пара может задавать и литеральный цвет (подпись кнопок — #f5f0e6, он нигде
+// Пара может задавать и литеральный цвет (подпись кнопок — #F5F5F5, он нигде
 // не объявлен токеном); тогда он участвует в проверке как есть. Литералы равны
 // в обеих темах, токены берутся из набора своей темы.
 function resolveColor(ref, values = tokens) {

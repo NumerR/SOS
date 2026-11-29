@@ -1,125 +1,120 @@
 /* =========================================================
    SOS — STUDENT OS · DESIGN SYSTEM
-   cool paper + neumorphism + petrol-teal accent
+   graphite/ivory UI + sage–olive aura glass
    ========================================================= */
 
 :root {
   color-scheme: light;
 
-  /* Бумага холодная (оттенки подобраны по hue 222°), но светлота каждого тона
-     совпадает с прежним тёплым рядом: parchment 0.766, deep 0.671, surface 0.815,
-     line 0.589. Светлота — единственное, что считает WCAG, поэтому все пары из
-     CONTRAST_PAIRS держатся с теми же цифрами, что измерены для тёплого ряда
-     (расхождение ≤0,02:1). Тени под этим же сдвигом: тёплый коричневый ушёл в
-     серо-синий, блик — в чистый белый, иначе неуморфизм на холодном фоне выглядит
-     грязью. Имена токенов прежние («parchment») — переименование разнесло бы
+  /* Графит и слоновая кость: палитра нейтральная, без цветового подтона. Под
+     стеклом (ADR-0047) любой оттенок просвечивает сквозь плашку, и холодная
+     бумага читалась грязью, а тёплая — пятном. Светлота тонов подобрана так,
+     чтобы измеренные пары остались в прежних пределах: --ink 16.30:1 на
+     parchment, --muted 6.08:1, --line-strong 4.64:1 при пороге 3:1. Тени под
+     этим же сдвигом: коричневый ушёл в нейтральный чёрный, блик — в чистый
+     белый. Имена токенов прежние («parchment») — переименование разнесло бы
      правку по всем стражам и документации, а цвет меняет значение, а не имя. */
-  --parchment:      #dfe3ea;
-  --parchment-deep: #d1d6e1;
-  --surface:        #e7e9ef;
-  --ink:            #232a3b;
-  --ink-soft:       #465372;
-  /* --muted был #8d8676: 2.81:1 на parchment и 2.48:1 на parchment-deep — ниже
-     порога 4.5:1, а этот цвет несёт не декор, а текст (подсказки форм, меты
-     карточек, «Обновлено …», подписи столбцов). Светлое значение #625b4c
-     посчитано по WCAG и дало 5.22:1 на parchment, 5.56:1 на surface, 4.62:1 на
-     parchment-deep, 6.73:1 на белом. Под холодную бумагу взят тот же тон по
-     светлоте, но холодный: #4e5b7a — 5.21 / 5.55 / 4.61 / 6.72. */
-  --muted:          #4e5b7a;
+  --parchment:      #F4F4F4;
+  --parchment-deep: #E9E9E9;
+  --surface:        #FFFFFF;
+  --ink:            #171717;
+  --ink-soft:       #3F3F3F;
+  /* --muted несёт не декор, а текст (подсказки форм, меты карточек, «Обновлено …»,
+     подписи столбцов), поэтому порог у него общий 4.5:1. На графите #5C5C5C
+     даёт 6.08:1 на parchment, 6.69:1 на surface и 5.51:1 на parchment-deep.
+     Пара стоит в scripts/check-frontend.mjs и пересчитывается в обеих темах. */
+  --muted:          #5C5C5C;
   /* --building-ink — имя корпуса рядом с аудиторией в расписании (ADR-0045).
      Роль у него второстепенная: человека в первой строке интересуют время,
      предмет и аудитория, а «Главный корпус» — уточнение. Поэтому цвет тише
-     меты, но всё ещё AA: 4.61:1 на parchment и 4.89:1 на surface (у --muted
-     5.21 / 5.58). Пара измерена в scripts/check-frontend.mjs. */
-  --building-ink:   #576480;
+     меты, но всё ещё AA: 7.45:1 на parchment и 8.19:1 на surface (у --muted
+     6.08 / 6.69). Пара измерена в scripts/check-frontend.mjs. */
+  --building-ink:   #4F4F4F;
   /* --map-focus / --map-focus-case — обводка выбранной точки карты (ADR-0045).
      На самой карте контраст не посчитать: под точкой лежат тайлы оператора, и
      их цвет нам неизвестен. Измеряется то, что зависит от нас: обводка обязана
-     отличаться от заливки той точки, которую она обводит, — 5,58:1 у слоя пар и
-     4,51:1 у слоя событий при пороге 3:1 (1.4.11), и от своей тёмной окантовки
-     (8,58:1), которая отделяет янтарь от светлой подложки карт. Значения
+     отличаться от заливки той точки, которую она обводит, — 4.23:1 у слоя пар и
+     15.96:1 у слоя событий при пороге 3:1 (1.4.11), и от своей тёмной окантовки
+     (15.96:1), которая отделяет обводку от светлой подложки карт. Значения
      прописаны числом, а не через var(): map.js читает токен как цвет и var()
      не разберёт. */
-  --map-focus:       #fbbf24;
-  --map-focus-case:  #232a3b;
-  --line:           #c4cad8;
+  --map-focus:       #F5F5F5;
+  --map-focus-case:  #1A1A1A;
+  --line:           #E2E2E2;
   /* --line несёт разделители (линия под шапкой, линейка секции) — там он
      декоративный. Граница поля ввода другим цветом: у контура контрола по WCAG
      1.4.11 должна быть хотя бы 3:1 с тем, что вокруг, иначе «куда нажимать»
-     видно только по neumorphic-тени. Было #877f6f (3.08 / 3.28); холодный
-     аналог той же светлоты — #6f80a7: 3.06:1 на parchment, 3.26:1 на surface. */
-  --line-strong:    #6f80a7;
+     видно только по тени. #6E6E6E даёт 4.64:1 на parchment и 5.10:1 на surface
+     — запас выше порога 3:1. */
+  --line-strong:    #6E6E6E;
 
-  /* Состояния кнопки: подпись #f5f0e6 на этих подложках посчитана и держит AA с
-     запасом — 8.57:1 на hover и 10.30:1 на press (база --teal — 6.63:1). Держится
+  /* Состояния кнопки: подпись #F5F5F5 на этих подложках посчитана и держит AA с
+     запасом — 15.96:1 на базе, 11.59:1 на hover и 19.26:1 на press. Держится
      проверкой покрытия в scripts/check-frontend.mjs: новый оттенок без расчёта CI
      краснит, а не тихо меняет картинку. */
-  --teal:        #155e5c;
-  --teal-hover:  #114c4a;
-  --teal-press:  #0d3f3d;
-  --teal-tint:   #d6e2df;
-  --teal-ink:    #0f4745;
+  --teal:        #1A1A1A;
+  --teal-hover:  #333333;
+  --teal-press:  #000000;
+  --teal-tint:   #EDEDED;
+  --teal-ink:    #1F1F1F;
 
-  /* Красный был #a8443a: текст отказа на --danger-tint давал 4.38:1 — чуть ниже
-     AA, а этот текст сообщает причину отказа. #a13f35 даёт 4.74:1 на tint и
-     5.64:1 для белой подписи кнопки «удалить». */
-  --danger:      #a13f35;
-  --danger-tint: #efd9d4;
-  --ok:          #2f6b5e;
-  --ok-tint:     #d7e6df;
+  /* Отказ на палитре нейтральных тонов цветом не выделяется: различать его
+     должна подпись, а не оттенок. Текст на плашке --danger-tint даёт 14.08:1,
+     на фоне страницы — 14.99:1 (порог 4.5:1). */
+  --danger:      #1F1F1F;
+  --danger-tint: #EDEDED;
+  --ok:          #1F1F1F;
+  --ok-tint:     #EDEDED;
 
   /* --accent — цвет текста-ссылки и подписи секции; --teal остаётся подложкой
      залитых кнопок. В светлой теме это один и тот же оттенок, в тёмной — разные:
-     тёмная бирюза годится под белой подписью, но как текст на тёмном фоне не
-     видна. --ring — цвет кольца фокуса: в светлой теме тёмный, в тёмной светлый,
+     в тёмной теме подпись кнопки должна быть светлой, а как текст на тёмном фоне
+     тёмный оттенок не виден. --ring — цвет кольца фокуса: в светлой теме тёмный, в тёмной светлый,
      иначе кольцо совпадает с подложкой. */
-  --accent:      #155e5c;
-  --ring:        #155e5c;
+  --accent:      #1A1A1A;
+  --ring:        #1A1A1A;
 
   /* --danger-btn отделён от --danger: --danger — текст на светлой подложке
-     отказа, а кнопка красит --danger-btn подписью #f5f0e6. В тёмной теме эти
+     отказа, а кнопка красит --danger-btn подписью #F5F5F5. В тёмной теме эти
      роли требуют разных оттенков (светлый текст на тёмной плашке против
      светлого текста отказа на тёмной странице). */
-  --danger-btn:       #a13f35;
-  --danger-btn-hover: #8f342c;
+  --danger-btn:       #1A1A1A;
+  --danger-btn-hover: #333333;
 
-  /* Состояния — залитые плашки, а не пастель. Прежний ряд («не начата» #f6e7c6 с
-     текстом #7a4d0c, «идёт» #dceaf7 с #145a8c) держал AA (5.93 / 5.98 / 5.82), но
-     на светлой странице отличить «идёт» от «закончена» можно было только прочитав
-     подпись: и то, и другое было бледным пятном того же тона. Теперь заливка
-     насыщенная, а текст на ней светлый (кроме янтаря — на ярком янтаре белый текст
-     даёт 3.5:1 и AA не проходит, поэтому там тёмная подпись; 5.79:1). Посчитанные
-     пары: 5.79 / 6.23 / 6.74 / 5.25 / 5.91 — все ≥4,5 (WCAG AA для обычного
-     текста) и стоят в CONTRAST_PAIRS. В тёмной теме ряд остаётся пастельным: там
-     залитая плашка теряет 8.70 / 8.44 / 8.67, на которых держится читаемость.
+  /* Состояния — залитые плашки нейтральных тонов: оттенок больше не кодирует
+     состояние, читается подпись. Каждая пара «подпись + плашка» посчитана и
+     стоит в CONTRAST_PAIRS: 14.33:1 «не начата», 13.21:1 «идёт», 12.49:1
+     «закончена», 14.08:1 «свежее», 13.45:1 «показать нечего» (порог 4,5 для
+     обычного текста). В тёмной теме те же роли — светлая подпись на тёмной
+     плашке (12.60:1 у «свежее» и «показать нечего»).
      --fresh-* и --none-* — плашки состояния источника расписания; прежний вид они
      брали от --teal-tint и --danger-tint, а те несут и другие роли (кольцо фокуса,
      подложка аватара, `.message`), и заливать их под один компонент нельзя. */
-  --pending-ink: #1c1205;
-  --pending-bg:  #d97706;
-  --pending-line: #a85c04;
-  --active-ink:  #f2f7ff;
-  --active-bg:   #1d4ed8;
-  --active-line: #173ea3;
-  --done-ink:    #eef2f7;
-  --done-bg:     #475569;
-  --done-line:   #2b3444;
-  --fresh-ink:   #f0fdfa;
-  --fresh-bg:    #0f766e;
-  --fresh-line:  #0b5b54;
-  --none-ink:    #fef2f2;
-  --none-bg:     #b91c1c;
-  --none-line:   #8f1616;
+  --pending-ink: #1F1F1F;
+  --pending-bg:  #EFEFEF;
+  --pending-line: #BDBDBD;
+  --active-ink:  #1F1F1F;
+  --active-bg:   #E6E6E6;
+  --active-line: #757575;
+  --done-ink:    #1F1F1F;
+  --done-bg:     #E0E0E0;
+  --done-line:   #8A8A8A;
+  --fresh-ink:   #1F1F1F;
+  --fresh-bg:    #EDEDED;
+  --fresh-line:  #A8A8A8;
+  --none-ink:    #1F1F1F;
+  --none-bg:     #E8E8E8;
+  --none-line:   #909090;
 
-  --sh-dark:   rgba(96, 112, 140, 0.40);
-  --sh-darker: rgba(72, 86, 112, 0.50);
-  --sh-light:  rgba(255, 255, 255, 0.92);
+  --sh-dark:   rgba(0, 0, 0, 0.08);
+  --sh-darker: rgba(0, 0, 0, 0.14);
+  --sh-light:  rgba(255, 255, 255, 0.80);
 
-  --e1: 4px 4px 9px var(--sh-dark),    -4px -4px 9px var(--sh-light);
-  --e2: 6px 6px 14px var(--sh-dark),   -6px -6px 14px var(--sh-light);
-  --e3: 10px 10px 24px var(--sh-darker), -8px -8px 20px var(--sh-light);
-  --inset1: inset 3px 3px 6px var(--sh-dark),     inset -3px -3px 6px var(--sh-light);
-  --inset2: inset 5px 5px 10px var(--sh-darker),  inset -4px -4px 8px var(--sh-light);
+  --e1: 0 2px 5px rgba(0, 0, 0, 0.04), 0 10px 24px -18px var(--sh-darker);
+  --e2: 0 3px 8px rgba(0, 0, 0, 0.05), 0 16px 34px -22px var(--sh-darker);
+  --e3: 0 8px 18px rgba(0, 0, 0, 0.08), 0 22px 44px -24px var(--sh-darker);
+  --inset1: inset 0 0 0 1px var(--sh-light);
+  --inset2: inset 0 2px 5px rgba(0, 0, 0, 0.08);
 
   --r-xs: 4px;
   --r-sm: 8px;
@@ -135,6 +130,14 @@
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   --maxw: 1120px;
+
+  /* Стекло: сила размытия, насыщенность подложки (фон под стеклом
+     остаётся цветным, а не серым) и световая кромка по верхнему краю —
+     именно кромка отделяет прозрачную плашку от фона, когда сама
+     подложка почти не видна. */
+  --glass-blur: 26px;
+  --glass-sat: 1.45;
+  --glass-rim: rgba(255, 255, 255, 0.55);
 }
 
 /* ---------- тёмная тема ----------
@@ -142,64 +145,68 @@
    Пороги считаны для обеих тем (scripts/check-frontend.mjs прогоняет один и тот
    же список пар дважды): текст 4.5:1, границы и кольца 3:1. Тени в тёмной теме
    строятся не из «светлого блика», а из чёрной глубины и едва заметного
-   подсвета сверху — иначе неуморфизм на тёмном фоне выглядит как грязь. */
+   подсвета сверху — иначе светлый блик на тёмном фоне выглядит как грязь. */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --parchment:      #14161a;
-  --parchment-deep: #0e1013;
-  --surface:        #1b1e24;
-  --ink:            #f1ece2;
-  --ink-soft:       #c9c2b4;
-  --muted:          #a49c8e;
-  /* Та же роль, что в светлой теме, и тот же приём: тише меты, но AA с
-     запасом — 5.49:1 на parchment и 5.06:1 на surface (у --muted 6.66 / 6.14). */
-  --building-ink:   #948d7e;
-  /* Тот же янтарь, что в светлой теме: заливки точек тёмные в обеих, и
-     обводка отличается от них одинаково — 3,28:1 у слоя пар и 3,56:1 у слоя
-     событий (порог 3:1). Окантовка — самый тёмный тон страницы, 11,41:1. */
-  --map-focus:       #fbbf24;
-  --map-focus-case:  #0e1013;
-  --line:           #2e323a;
-  --line-strong:    #7a818c;
+  --parchment:      #121212;
+  --parchment-deep: #0A0A0A;
+  --surface:        #1C1C1C;
+  --ink:            #F2F2F2;
+  --ink-soft:       #C4C4C4;
+  --muted:          #A6A6A6;
+  /* Та же роль, что в светлой теме, и тот же порог: AA с запасом — 8.64:1 на
+     parchment и 7.86:1 на surface (у --muted 7.70 / 7.00). */
+  --building-ink:   #B0B0B0;
+  /* Тот же приём, что в светлой теме: заливки точек тёмные в обеих темах, и
+     обводка отличается от них одинаково — 4.68:1 у слоя пар и 10.43:1 у слоя
+     событий (порог 3:1). Окантовка — самый тёмный тон страницы, 18.16:1. */
+  --map-focus:       #F5F5F5;
+  --map-focus-case:  #0A0A0A;
+  --line:           #303030;
+  --line-strong:    #8A8A8A;
 
-  --teal:        #1e6f69;
-  --teal-hover:  #195d58;
-  --teal-press:  #144b47;
-  --teal-tint:   #16332f;
-  --teal-ink:    #93d8cf;
+  --teal:        #3A3A3A;
+  --teal-hover:  #4A4A4A;
+  --teal-press:  #2A2A2A;
+  --teal-tint:   #262626;
+  --teal-ink:    #F0F0F0;
 
-  --accent: #67cbbf;
-  --ring:   #67cbbf;
+  --accent: #F0F0F0;
+  --ring:   #F0F0F0;
 
-  --danger:           #ff9e90;
-  --danger-tint:      #3c1f1c;
-  --danger-btn:       #b5493c;
-  --danger-btn-hover: #9d3f34;
-  --ok:               #8ad9b6;
-  --ok-tint:          #16322a;
+  --danger:           #F0F0F0;
+  --danger-tint:      #2A2A2A;
+  --danger-btn:       #4A4A4A;
+  --danger-btn-hover: #5A5A5A;
+  --ok:               #F0F0F0;
+  --ok-tint:          #2A2A2A;
 
-  --pending-ink:  #ffc46b;
-  --pending-bg:   #3a2b13;
-  --pending-line: #8a6326;
-  --active-ink:   #8cc8ff;
-  --active-bg:    #15283c;
-  --active-line:  #2f6da3;
-  --done-ink:     #cec7ba;
-  --done-bg:      #262930;
-  --done-line:    #4a4e57;
+  --pending-ink:  #F0F0F0;
+  --pending-bg:   #2E2E2E;
+  --pending-line: #6E6E6E;
+  --active-ink:   #F0F0F0;
+  --active-bg:    #2A2A2A;
+  --active-line:  #6E6E6E;
+  --done-ink:     #E6E6E6;
+  --done-bg:      #262626;
+  --done-line:    #555555;
   /* Те же две роли, что в светлой теме, но привычным для тёмной способом: светлый
-     текст на тёмной плашке (8.37 и 7.51 — пороги посчитаны в CONTRAST_PAIRS). */
-  --fresh-ink:    #93d8cf;
-  --fresh-bg:     #16332f;
-  --fresh-line:   #1e6f69;
-  --none-ink:     #ff9e90;
-  --none-bg:      #3c1f1c;
-  --none-line:    #b5493c;
+     текст на тёмной плашке (12.60:1 у обеих — пороги посчитаны в CONTRAST_PAIRS). */
+  --fresh-ink:    #F0F0F0;
+  --fresh-bg:     #2A2A2A;
+  --fresh-line:   #6E6E6E;
+  --none-ink:     #F0F0F0;
+  --none-bg:      #2A2A2A;
+  --none-line:    #6E6E6E;
 
   --sh-dark:   rgba(0, 0, 0, 0.55);
   --sh-darker: rgba(0, 0, 0, 0.72);
-  --sh-light:  rgba(255, 255, 255, 0.045);
+  --sh-light:  rgba(255, 255, 255, 0.06);
+
+  /* В тёмной теме кромка слабее: светлее нечего рисовать, а яркая
+     линия по краю плашки читалась бы как обводка. */
+  --glass-rim: rgba(255, 255, 255, 0.10);
 }
 
 /* Смена темы: короткий переход только на время переключения, чтобы картинка не
@@ -218,7 +225,7 @@ html.theme-switching *::after {
    экране — дальше шапка уезжала вверх вместе с ним (замер headless-браузером
    на /schedule: top=-32px в конце страницы). Роль «заполнить экран, чтобы
    футер лежал внизу» выполняет min-height: 100vh ниже. */
-html { height: 100%; }
+html { height: 100%; background: var(--parchment); }
 /* Якорный переход (skip-link ведёт в #main) обязан приземляться под прилиплившую
    полосу, а не за неё: без этой отдачи первая строка содержимого — заголовок
    страницы — оказалась бы накрыта шапкой ровно в тот момент, когда клавиатура
@@ -234,7 +241,8 @@ body {
   font-size: 15px;
   line-height: 1.55;
   color: var(--ink);
-  background: var(--parchment);
+  /* Видео живёт в отдельном слое позади содержимого. */
+  background: transparent;
   -webkit-font-smoothing: antialiased;
   display: flex;
   flex-direction: column;
@@ -272,7 +280,7 @@ button { font: inherit; }
   top: 0;
   overflow-anchor: none;
   padding-block: 18px;
-  background: var(--parchment);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
   box-shadow: 0 10px 18px -14px rgba(0, 0, 0, 0), 0 1px 0 rgba(0, 0, 0, 0);
   transition: padding-block .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s ease;
   z-index: 2;
@@ -295,17 +303,17 @@ button { font: inherit; }
   display: inline-flex; align-items: center; gap: 12px;
   padding: 10px 16px 10px 12px;
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 66%, transparent);
   box-shadow: var(--e1);
   text-decoration: none;
   transition: padding .3s cubic-bezier(.2,.7,.3,1), gap .3s cubic-bezier(.2,.7,.3,1);
 }
-/* #f4efe4 на --teal = 6.57:1 (тот же приём, что у подписи кнопок: литерал, а не
+/* #F4F4F4 на --teal = 6.57:1 (тот же приём, что у подписи кнопок: литерал, а не
    белый, и он тоже в списке измеренных пар). */
 .brand-mark {
   width: 30px; height: 30px; display: grid; place-items: center;
-  border-radius: var(--r-sm); background: var(--teal); color: #f4efe4;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 2px 2px 5px var(--sh-dark);
+  border-radius: var(--r-sm); background: var(--teal); color: #F4F4F4;
+  box-shadow: 0 4px 10px rgba(0,0,0,.18);
   transition: width .3s cubic-bezier(.2,.7,.3,1), height .3s cubic-bezier(.2,.7,.3,1);
 }
 .brand-mark svg { width: 18px; height: 18px; }
@@ -346,7 +354,7 @@ button { font: inherit; }
 .skip-link {
   position: absolute; left: 12px; top: -60px; z-index: 20;
   padding: 10px 16px; border-radius: var(--r-sm);
-  background: var(--teal); color: #f4efe4;
+  background: var(--teal); color: #F4F4F4;
   font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
   text-decoration: none; box-shadow: var(--e2);
 }
@@ -370,11 +378,11 @@ button { font: inherit; }
 .footer-meta { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .swatches { display: flex; gap: 6px; align-items: center; }
 .swatch { width: 16px; height: 16px; border-radius: var(--r-xs); box-shadow: var(--inset1), 0 0 0 1px rgba(0,0,0,.04); }
-.swatch.parchment { background: var(--parchment); }
+.swatch.sage      { background: #AFC3A7; }
+.swatch.olive     { background: #A6A986; }
+.swatch.ivory     { background: #F5F0E6; }
+.swatch.graphite  { background: var(--ink); }
 .swatch.surface   { background: var(--surface); }
-.swatch.teal      { background: var(--teal); }
-.swatch.ink       { background: var(--ink); }
-.swatch.line      { background: var(--line); }
 
 .section { margin-bottom: 22px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -383,12 +391,12 @@ button { font: inherit; }
 .section-rule { flex: 1; height: 1px; background: var(--line); min-width: 30px; }
 .section-note { font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 
-.panel { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--e2); padding: 22px; }
+.panel { background: color-mix(in srgb, var(--surface) 60%, transparent); border-radius: var(--r-xl); box-shadow: var(--e2); padding: 22px; }
 .panel + .panel { margin-top: 18px; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 
 .btn {
-  --btn-bg: var(--teal); --btn-fg: #f5f0e6;
+  --btn-bg: var(--teal); --btn-fg: #F5F5F5;
   appearance: none; border: 0; cursor: pointer;
   position: relative; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -415,16 +423,16 @@ button { font: inherit; }
 }
 @keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
 
-.btn-secondary { --btn-bg: var(--surface); --btn-fg: var(--ink); box-shadow: var(--e1); }
+.btn-secondary { --btn-bg: color-mix(in srgb, var(--surface) 66%, transparent); --btn-fg: var(--ink); box-shadow: var(--e1); }
 .btn-secondary:hover:not([disabled]) { background: var(--parchment); }
 .btn-secondary:active:not([disabled]) { box-shadow: var(--inset1); }
 
 /* «Выйти везде» после первого клика становится подтверждениям — цвет предупреждает. */
-.btn-danger { --btn-bg: var(--danger-btn); --btn-fg: #f5f0e6; }
+.btn-danger { --btn-bg: var(--danger-btn); --btn-fg: #F5F5F5; }
 .btn-danger:hover { background: var(--danger-btn-hover); }
 .btn-danger:focus-visible { box-shadow: var(--e1), 0 0 0 3px var(--danger-tint), 0 0 0 5px var(--danger); }
 
-.btn-icon { width: 40px; height: 40px; padding: 0; border-radius: var(--r-md); --btn-bg: var(--surface); --btn-fg: var(--ink-soft); box-shadow: var(--e1); }
+.btn-icon { width: 40px; height: 40px; padding: 0; border-radius: var(--r-md); --btn-bg: color-mix(in srgb, var(--surface) 66%, transparent); --btn-fg: var(--ink-soft); box-shadow: var(--e1); }
 .btn-icon:hover:not([disabled]) { background: var(--parchment); color: var(--accent); }
 .btn-icon:hover:not([disabled]) svg { transform: rotate(8deg) scale(1.1); }
 .btn-icon:active:not([disabled]) { box-shadow: var(--inset1); }
@@ -434,13 +442,13 @@ button { font: inherit; }
 :root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
 
-/* Подпись отключённой кнопки #99a3b6 на --parchment-deep даёт 1.74:1 — ниже AA, но
+/* Подпись отключённой кнопки #8A8A8A на --parchment-deep даёт 2.85:1 — ниже AA, но
    WCAG 1.4.3 освобождает неактивные компоненты, и в этом проекте disabled — это почти
    всегда отправка: .btn.is-loading ниже прячет текст совсем (color: transparent) и
    показывает спиннер. Исключение занесено в CONTRAST_EXEMPT проверкой — если цвет
-   поедет, CI об этом спросит. Литерал холодный, как и остальная бумага: тёплый
-   #b3aa97 на серо-голубой подложке читался как грязное пятно. */
-.btn[disabled] { cursor: not-allowed; --btn-bg: var(--parchment-deep); --btn-fg: #99a3b6; box-shadow: var(--e1); opacity: .85; }
+   поедет, CI об этом спросит. Литерал нейтральный, как и остальная палитра: тёплый
+   #b3aa97 на серой подложке читался как грязное пятно. */
+.btn[disabled] { cursor: not-allowed; --btn-bg: var(--parchment-deep); --btn-fg: #8A8A8A; box-shadow: var(--e1); opacity: .85; }
 .btn[disabled]:hover { background: var(--parchment-deep); }
 
 .btn.is-loading { color: transparent; pointer-events: none; position: relative; }
@@ -468,7 +476,7 @@ button { font: inherit; }
 
 .control {
   width: 100%; padding: 12px 14px; font: inherit; font-size: 14px;
-  color: var(--ink); background: var(--parchment);
+  color: var(--ink); background: color-mix(in srgb, var(--surface) 74%, transparent);
   border: var(--bw-thin) solid var(--line-strong); border-radius: var(--r-md);
   box-shadow: var(--inset1);
   transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
@@ -498,7 +506,7 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
   display: flex; align-items: flex-start; gap: 12px;
   padding: 14px 16px;
   border-radius: var(--r-md);
-  background: var(--parchment);
+  background: color-mix(in srgb, var(--parchment) 84%, transparent);
   box-shadow: var(--inset1);
   cursor: pointer;
   transition: box-shadow .15s ease, background .15s ease;
@@ -530,7 +538,7 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
    максимум 1.33:1, потому что подложка вокруг --surface (1.10:1 к tint), а на
    фоне страницы было бы 1.03:1. То есть фокус существовал, но не виделся.
    Кольцо то же, что у кнопки: светлая подложка плюс внешний --teal
-   (6.23:1 к surface, 5.17:1 к parchment-deep — худшая из подложек проекта);
+   (17.40:1 к surface, 14.34:1 к parchment-deep — худшая из подложек проекта);
    после правки тот же кадр даёт 148 пикселей ≥3:1. Выбор цвета держит группа 9
    scripts/check-frontend.mjs: он считает кольцо против каждой из трёх подложек. */
 .radio-card input:focus-visible ~ .radio-dot {
@@ -541,7 +549,7 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
 .radio-title { font-size: 14px; font-weight: 700; }
 .radio-desc { font-size: 12px; color: var(--muted); }
 
-.hero { padding: 30px 28px; }
+.hero { padding: 34px 32px; background: color-mix(in srgb, var(--surface) 62%, transparent); }
 .hero-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; }
 .hero-eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
 .hero-title { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.06; font-weight: 800; letter-spacing: -0.025em; max-width: 16ch; }
@@ -552,7 +560,7 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
 .grid { display: grid; gap: 16px; }
 .grid-cards { grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); }
 
-.card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--e1); padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: box-shadow .18s ease, transform .12s ease; animation: rise .32s ease both; }
+.card { background: color-mix(in srgb, var(--surface) 60%, transparent); border: var(--bw-thin) solid var(--line); border-radius: var(--r-lg); box-shadow: var(--e1); padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: box-shadow .18s ease, transform .12s ease; animation: rise .32s ease both; }
 .card:hover { box-shadow: var(--e3); transform: translateY(-3px); }
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card-icon { width: 38px; height: 38px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--teal-tint); color: var(--teal-ink); box-shadow: var(--inset1); }
@@ -564,10 +572,12 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .card-actions .btn { padding: 8px 14px; font-size: 12px; }
 
-/* Подписи на бирюзовом: #f3eee3 у чипа — 6.51:1, #f1ece1 у баннера — 6.39:1,
-   #f5f0e6 у кнопки — 6.63:1. Три разных литерала вместо одного токена; все три
+/* Подписи на залитой кнопке: #F3F3F3 у чипа — 15.68:1, #F1F1F1 у баннера —
+   15.41:1, #F5F5F5 у кнопки — 15.96:1 в светлой теме (в тёмной те же литералы
+   на других подложках дают 10.25 / 10.07 / 10.43). Три разных литерала вместо
+   одного токена; все три
    стоят в списке измеренных пар, поэтому правка любого замечается CI. */
-.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: var(--r-pill); background: var(--teal); color: #f3eee3; box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: var(--r-pill); background: var(--teal); color: #F3F3F3; box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
 .chip-outline { background: transparent; color: var(--teal-ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .chip-muted { background: var(--parchment-deep); color: var(--ink-soft); box-shadow: var(--inset1); }
 
@@ -578,7 +588,7 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
 .header-tools .avatar { transition: width .3s cubic-bezier(.2,.7,.3,1), height .3s cubic-bezier(.2,.7,.3,1), font-size .3s ease; }
 .user-meta { display: flex; flex-direction: column; line-height: 1.2; gap: 3px; }
 .user-name { font-size: 14px; font-weight: 700; }
-.top-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px; border: var(--bw-thin) solid var(--line); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 64%, transparent); }
 
 .message { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); font-size: 13.5px; font-weight: 600; box-shadow: var(--inset1); }
 .message::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -587,10 +597,10 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
 .message.error, .message-error { background: var(--danger-tint); color: var(--danger); }
 .message.error::before, .message-error::before { background: var(--danger); }
 
-.alert { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--teal); color: #f1ece1; font-size: 13.5px; font-weight: 600; box-shadow: var(--e1), inset 0 1px 0 rgba(255,255,255,.18); }
+.alert { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--teal); color: #F1F1F1; font-size: 13.5px; font-weight: 600; box-shadow: var(--e1), inset 0 1px 0 rgba(255,255,255,.18); }
 .alert svg { width: 18px; height: 18px; flex: none; }
 
-.empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 40px 20px; border-radius: var(--r-lg); border: var(--bw-thin) dashed var(--line); background: var(--parchment); box-shadow: var(--inset1); }
+.empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 40px 20px; border-radius: var(--r-lg); border: var(--bw-thin) dashed var(--line); background: color-mix(in srgb, var(--parchment) 88%, transparent); box-shadow: var(--inset1); }
 .empty-icon { width: 64px; height: 64px; border-radius: var(--r-lg); display: grid; place-items: center; background: var(--surface); color: var(--muted); box-shadow: var(--e1); }
 .empty-icon svg { width: 30px; height: 30px; }
 .empty-text { color: var(--ink-soft); font-weight: 600; }
@@ -604,7 +614,7 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
   display: flex; align-items: center; gap: 12px;
   padding: 10px 12px;
   border-radius: var(--r-md);
-  background: var(--parchment);
+  background: color-mix(in srgb, var(--parchment) 88%, transparent);
   box-shadow: var(--inset1);
 }
 .person-row .avatar { width: 34px; height: 34px; font-size: 12px; }
@@ -620,7 +630,7 @@ select.control { appearance: none; cursor: pointer; padding-right: 34px; }
   color: var(--muted);
   padding: 14px 16px;
   border-bottom: var(--bw-thin) solid var(--line);
-  background: var(--parchment);
+  background: color-mix(in srgb, var(--parchment) 86%, transparent);
 }
 .table tbody td { padding: 13px 16px; border-bottom: var(--bw-thin) solid var(--line); vertical-align: middle; }
 .table tbody tr:last-child td { border-bottom: 0; }
@@ -694,8 +704,8 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(35, 42, 59, 0.62);
-  backdrop-filter: blur(4px);
+  background: rgba(23, 23, 23, 0.55);
+  backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -714,7 +724,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
   width: min(600px, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   border-radius: var(--r-xl);
   box-shadow: var(--e3), 0 0 0 1px var(--line);
   padding: 24px;
@@ -759,7 +769,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
 
 /* Assignment List Items */
 .assignment-item {
-  background: var(--parchment);
+  background: color-mix(in srgb, var(--parchment) 88%, transparent);
   border-radius: var(--r-md);
   padding: 16px;
   margin-bottom: 12px;
@@ -884,7 +894,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
 .feed-list { display: grid; gap: 10px; }
 
 .feed-item {
-  background: var(--parchment);
+  background: color-mix(in srgb, var(--parchment) 88%, transparent);
   border-radius: var(--r-md);
   box-shadow: var(--inset1);
   padding: 14px 16px;
@@ -948,7 +958,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
    оставаться на экране, пока человек выбирает курс и группу, — свёрнутый
    список прятал бы уже сделанный выбор и не показывал, сколько групп в каждом
    институте до нажатия. Подложка выбранного чипа — тот же --teal с подписью
-   #f3eee3, что у .chip выше: пара проверена на контраст (ADR-0019), и
+   #F3F3F3, что у .chip выше: пара проверена на контраст (ADR-0019), и
   states не должны спорить друг с другом цветом. */
 .sched-nav { display: grid; gap: 8px; margin: -6px 0 16px; }
 .sched-nav-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -965,7 +975,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
   font: inherit; border: 0; cursor: pointer; user-select: none;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 13px; font-size: 12px; font-weight: 600;
-  color: var(--ink-soft); background: var(--surface); border-radius: var(--r-pill);
+  color: var(--ink-soft); background: color-mix(in srgb, var(--surface) 68%, transparent); border-radius: var(--r-pill);
   box-shadow: var(--inset1);
   transition: transform .16s cubic-bezier(.2,.7,.3,1), box-shadow .2s ease,
               background .18s ease, color .18s ease;
@@ -974,18 +984,18 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
 .sched-chip:active { transform: translateY(1px) scale(.985); box-shadow: var(--inset2); }
 .sched-chip:focus-visible { outline: none; box-shadow: var(--e1), 0 0 0 3px var(--teal-tint), 0 0 0 5px var(--ring); }
 .sched-chip.is-selected {
-  background: var(--teal); color: #f3eee3;
+  background: var(--teal); color: #F3F3F3;
   box-shadow: var(--e1), inset 0 1px 0 rgba(255,255,255,.22);
 }
-.sched-chip.is-selected:hover { background: var(--teal-hover); color: #f3eee3; }
+.sched-chip.is-selected:hover { background: var(--teal-hover); color: #F3F3F3; }
 .sched-chip-count { font-size: 10.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.sched-chip.is-selected .sched-chip-count { color: rgba(243,238,227,.78); }
+.sched-chip.is-selected .sched-chip-count { color: rgba(243,243,243,.78); }
 
 .sched-days { display: grid; gap: 12px; }
 .empty-state.plain { border: 0; box-shadow: none; background: transparent; }
 
 .sched-day {
-  background: var(--parchment);
+  background: color-mix(in srgb, var(--parchment) 88%, transparent);
   border-radius: var(--r-md);
   box-shadow: var(--inset1);
   padding: 14px 16px;
@@ -1021,7 +1031,7 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
   border-radius: var(--r-sm);
   box-shadow: var(--e1);
   padding: 10px 12px;
@@ -1181,7 +1191,7 @@ a.lesson-building:hover { color: var(--accent); }
   gap: 8px;
   font-size: 13px;
   color: var(--ink);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
   border-radius: var(--r-pill);
   padding: 8px 14px;
   box-shadow: var(--e1);
@@ -1217,12 +1227,15 @@ a.lesson-building:hover { color: var(--accent); }
   background: var(--parchment-deep);
 }
 .leaflet-container { font-family: var(--font); font-size: 13px; }
+.leaflet-container a { color: var(--accent); }
+.leaflet-container a:hover { color: var(--ink); border-bottom-color: currentColor; }
+.leaflet-tile { filter: grayscale(1); }
 
 /* Подложка — чужие тайлы, и перекрасить их в токены нельзя. В тёмной теме
    светлая карта осталась бы единственным ярким блоком страницы и слепила бы;
    затемнение — единственное, что можно сделать с содержимым, которого у нас
    нет. Точки и подписи фильтра не касаются: они рисуются нашим SVG. */
-[data-theme="dark"] .leaflet-tile { filter: brightness(.82) saturate(.7); }
+[data-theme="dark"] .leaflet-tile { filter: grayscale(1) brightness(.82); }
 
 .map-notice {
   position: absolute;
@@ -1254,7 +1267,7 @@ a.lesson-building:hover { color: var(--accent); }
   flex-wrap: wrap;
   padding: 8px 10px;
   border-radius: var(--r-sm);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
   box-shadow: var(--inset1);
 }
 .map-row-title { font-size: 14px; font-weight: 700; color: var(--ink); }
@@ -1330,4 +1343,305 @@ button.map-popup-lesson:focus-visible { outline: 2px solid var(--ring); outline-
   .map-layer { flex: 1 1 auto; }
   .map-unplaced-row { grid-template-columns: 12px minmax(0, 1fr); }
   .map-unplaced-count { grid-column: 2; }
+}
+
+/* =========================================================
+   REDESIGN — GREETING + PASTEL CARDS
+   ========================================================= */
+
+/* Первый скриншот: приветствие с именем, которое можно вписать прямо здесь.
+   Имя хранится локально и не уходит на сервер — это очень личное приветствие. */
+.hero-greeting {
+  margin-top: 24px;
+  padding: 20px 22px;
+  border: var(--bw-thin) solid var(--line);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+.greeting-line { font-size: clamp(21px, 3vw, 30px); line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; }
+.greeting-name { color: var(--accent); }
+.greeting-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.greeting-row .control { flex: 1 1 220px; max-width: 320px; }
+.greeting-hint { margin-top: 10px; }
+
+/* Третий скриншот: пастельные карточки с мягкими подложками. */
+.grid-cards .card:nth-child(4n + 1),
+.grid-cards .card:nth-child(4n + 2),
+.grid-cards .card:nth-child(4n + 3),
+.grid-cards .card:nth-child(4n + 4) { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.grid-cards .card .chip-outline { background: var(--surface); }
+
+@media (max-width: 640px) {
+  .greeting-row .control { max-width: none; }
+  .hero { padding: 24px 20px; }
+}
+
+/* =========================================================
+   AURA BACKDROP + GLASS BLUR
+   ========================================================= */
+
+/* Живой фон стоит позади main/header/footer и не ловит указатель.
+   Основа — mesh-градиент (приглушённый шалфей, оливковая дымка, тёплый
+   off-white, сильный гауссиан, плёночное зерно), снятый одним кадром.
+   Он тяжёлый размытием, поэтому читается как живая подложка, а не как
+   картинка с сюжетом. Движение даёт не он сам, а медленный дрейф кадра
+   и дышащие поверх него CSS-сферы: файл остаётся статичным и лёгким,
+   а подложка — живой. */
+.bg-aura-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(135deg, #F3EBDD 0%, #E6E8D6 34%, #DFE8D9 68%, #F5EBDD 100%);
+  background-size: 180% 180%;
+  animation: meshShift 38s ease-in-out infinite alternate;
+}
+
+/* Кадр градиента. Зум и медленный сдвиг дают «дыхание», смена
+   насыщенности — еле заметный перелив света. Анимируется только
+   трансформация и фильтр: сам файл не перерисовывается. */
+.bg-aura-layer::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background-image: url("assets/bg-mesh-light.jpg");
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.03);
+  animation: meshDrift 70s ease-in-out infinite alternate;
+  will-change: transform, filter;
+}
+
+/* Тёмная тема — свой кадр и свой набор кадров анимации: значение
+   filter в keyframes перебивает обычное правило, поэтому для тёмной
+   темы объявлена отдельная параллельная анимация. */
+:root[data-theme="dark"] .bg-aura-layer {
+  background: linear-gradient(135deg, #10140F 0%, #13160F 38%, #171B14 68%, #0D100C 100%);
+}
+:root[data-theme="dark"] .bg-aura-layer::before {
+  background-image: url("assets/bg-mesh-dark.jpg");
+  animation-name: meshDriftDark;
+}
+
+/* Три медленные «сферы» дышат с разными периодами, поэтому узор не
+   повторяется синхронно. На светлой подложке «свет» невидим, поэтому
+   сферы красят её умножением: пятно уходит в тень, и фон дышит. В
+   тёмной теме смешивание экраном — там сферы действительно светятся. */
+.aura-wave {
+  position: absolute;
+  width: 78vmax;
+  height: 78vmax;
+  border-radius: 46% 54% 52% 48% / 52% 48% 56% 44%;
+  filter: blur(88px);
+  opacity: .3;
+  mix-blend-mode: multiply;
+  will-change: transform, border-radius;
+  animation: auraBreathe 26s ease-in-out infinite;
+}
+.aura-wave--sage {
+  top: -38vmax;
+  left: -24vmax;
+  background: radial-gradient(circle at 38% 42%, #A1BA96 0%, #C2D1B8 42%, rgba(245,240,230,0) 72%);
+  opacity: .38;
+}
+.aura-wave--ivory {
+  top: -4vmax;
+  right: -30vmax;
+  background: radial-gradient(circle at 62% 48%, #FFF8E9 0%, #F2E4CC 46%, rgba(245,240,230,0) 74%);
+  animation-duration: 34s;
+  animation-delay: -9s;
+  opacity: .3;
+}
+.aura-wave--olive {
+  bottom: -42vmax;
+  left: 6vmax;
+  background: radial-gradient(circle at 50% 50%, #9EA075 0%, #BBB994 48%, rgba(245,240,230,0) 76%);
+  animation-duration: 42s;
+  animation-delay: -17s;
+  opacity: .26;
+}
+
+.aura-glow {
+  position: absolute;
+  inset: -10%;
+  background: radial-gradient(ellipse at 50% 112%, rgba(255,250,240,.95), rgba(245,240,230,0) 62%);
+  filter: blur(38px);
+  mix-blend-mode: soft-light;
+  animation: auraGlow 30s ease-in-out infinite;
+}
+
+/* Рассфокусированные световые пятна — «light leaks» без видеофайла. */
+.bokeh {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.96), rgba(191,208,180,.38) 55%, rgba(245,240,230,0) 72%);
+  filter: blur(30px);
+  mix-blend-mode: overlay;
+  opacity: .55;
+  animation: bokehFloat 22s ease-in-out infinite;
+}
+.bokeh--1 { width: 22vmax; height: 22vmax; top: 12%; left: 8%; animation-delay: -4s; }
+.bokeh--2 { width: 14vmax; height: 14vmax; top: 60%; right: 12%; animation-duration: 28s; animation-delay: -13s; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.85), rgba(166,169,134,.32) 55%, rgba(245,240,230,0) 72%); }
+.bokeh--3 { width: 9vmax; height: 9vmax; bottom: 8%; left: 42%; animation-duration: 19s; animation-delay: -7s; opacity: .3; background: radial-gradient(circle at 35% 35%, rgba(255,250,240,.9), rgba(243,233,215,.4) 55%, rgba(245,240,230,0) 72%); }
+
+/* Вуаль поверх кадра: поднимает светлоту фона и прячет шов кадрирования
+   (кадр шире экрана, иначе в дрейфе проступали бы края). */
+.bg-aura-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(247, 243, 234, .12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+/* Плёночное зерно: SVG-шум, без внешнего файла. Смещается рывками по
+   шагам — так зерно дёргается, а не плывёт. */
+.bg-aura-layer::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: .22;
+  mix-blend-mode: soft-light;
+  animation: grainJitter 1.4s steps(4) infinite;
+}
+
+:root[data-theme="dark"] .aura-wave {
+  mix-blend-mode: screen;
+  opacity: .4;
+}
+:root[data-theme="dark"] .aura-wave--sage {
+  background: radial-gradient(circle at 38% 42%, #2D3A2B 0%, #3B4A36 42%, rgba(16,20,15,0) 72%);
+  opacity: .5;
+}
+:root[data-theme="dark"] .aura-wave--ivory {
+  background: radial-gradient(circle at 62% 48%, #4A4434 0%, #383327 46%, rgba(16,20,15,0) 74%);
+  opacity: .45;
+}
+:root[data-theme="dark"] .aura-wave--olive {
+  background: radial-gradient(circle at 50% 50%, #34382A 0%, #424630 48%, rgba(16,20,15,0) 76%);
+  opacity: .4;
+}
+:root[data-theme="dark"] .aura-glow {
+  background: radial-gradient(ellipse at 50% 112%, rgba(255,248,232,.12), rgba(16,20,15,0) 62%);
+  mix-blend-mode: screen;
+}
+:root[data-theme="dark"] .bokeh {
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.16), rgba(191,208,180,.10) 55%, rgba(16,20,15,0) 72%);
+  mix-blend-mode: screen;
+  opacity: .45;
+}
+:root[data-theme="dark"] .bg-aura-veil { background: rgba(13, 16, 12, .28); }
+:root[data-theme="dark"] .bg-aura-layer::after { opacity: .16; }
+
+@keyframes meshShift {
+  0%   { background-position: 0% 40%; }
+  100% { background-position: 100% 60%; }
+}
+@keyframes meshDrift {
+  0% {
+    transform: scale(1.03) translate3d(-1.4%, 1.2%, 0);
+    filter: saturate(1.02) brightness(1.02) contrast(.98);
+  }
+  50% {
+    transform: scale(1.09) translate3d(1.2%, -1%, 0);
+    filter: saturate(1.12) brightness(1.06) contrast(1);
+  }
+  100% {
+    transform: scale(1.15) translate3d(2%, 1.4%, 0);
+    filter: saturate(1.05) brightness(1.03) contrast(.99);
+  }
+}
+@keyframes meshDriftDark {
+  0% {
+    transform: scale(1.03) translate3d(-1.4%, 1.2%, 0);
+    filter: saturate(.92) brightness(1.02) contrast(1.02);
+  }
+  50% {
+    transform: scale(1.09) translate3d(1.2%, -1%, 0);
+    filter: saturate(1.04) brightness(1.1) contrast(1.04);
+  }
+  100% {
+    transform: scale(1.15) translate3d(2%, 1.4%, 0);
+    filter: saturate(.96) brightness(1.04) contrast(1.02);
+  }
+}
+@keyframes auraBreathe {
+  0%, 100% { transform: translate3d(-4%, -3%, 0) scale(1); border-radius: 46% 54% 52% 48% / 52% 48% 56% 44%; }
+  50%      { transform: translate3d(6%, 5%, 0) scale(1.14); border-radius: 54% 46% 44% 56% / 44% 56% 48% 52%; }
+}
+@keyframes auraGlow {
+  0%, 100% { opacity: .75; transform: translate3d(0, 0, 0); }
+  50%      { opacity: 1; transform: translate3d(0, -3%, 0); }
+}
+@keyframes bokehFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: .48; }
+  50%      { transform: translate3d(4%, -6%, 0) scale(1.12); opacity: .68; }
+}
+@keyframes grainJitter {
+  0%   { background-position: 0 0; }
+  25%  { background-position: -18px 12px; }
+  50%  { background-position: 14px -16px; }
+  75%  { background-position: -10px -12px; }
+  100% { background-position: 0 0; }
+}
+
+/* ---------- стекло ----------
+   Размытие подложки + лёгкий насыщенный тон + тонкая световая кромка
+   сверху. Плотность подложки задана в каждом правиле отдельно: чем
+   прозрачнее плашка, тем больше фона под ней видно — и тем ближе текст
+   к фоновому пятну. Здесь та же бумага, что и раньше, только с
+   размытием, а не «молочная» заливка поверх картинки. */
+.site-header,
+.brand,
+.top-actions,
+.panel,
+.hero,
+.hero-greeting,
+.card,
+.control,
+.message,
+.person-row,
+.table thead th,
+.assignment-item,
+.feed-item,
+.sched-day,
+.lesson,
+.empty-state,
+.modal-content,
+.btn-secondary,
+.btn-icon,
+.chip,
+.chip-muted,
+.footer-row,
+.radio-card,
+.sched-chip,
+.map-layer,
+.map-row {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+}
+
+/* Кромка — тонкая световая линия по верхнему краю плашки: именно она
+   отделяет стекло от фона, когда подложка почти прозрачная. В тёмной
+   теме кромка слабее (светлее нечего рисовать). */
+.site-header,
+.brand,
+.top-actions,
+.panel,
+.hero,
+.hero-greeting,
+.card,
+.modal-content {
+  box-shadow: var(--e2), inset 0 1px 0 var(--glass-rim);
+}
+.card { box-shadow: var(--e1), inset 0 1px 0 var(--glass-rim); }
+.card:hover { box-shadow: var(--e3), inset 0 1px 0 var(--glass-rim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-aura-layer, .aura-wave, .aura-glow, .bokeh, .bg-aura-layer::before,
+  .bg-aura-layer::after { animation: none; }
 }

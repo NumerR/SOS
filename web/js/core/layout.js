@@ -118,7 +118,7 @@
         },
     };
 
-    const SWATCHES = ["parchment", "surface", "line", "teal", "ink"]
+    const SWATCHES = ["sage", "olive", "ivory", "graphite", "surface"]
         .map((name) => `<span class="swatch ${name}"></span>`)
         .join("");
 

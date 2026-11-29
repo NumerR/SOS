@@ -4,24 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SOS — Университетская платформа</title>
-    <link rel="stylesheet" href="css/style.css?v=20261106">
-    <script src="js/core/theme.js?v=20261106"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261129">
+    <script src="js/core/theme.js?v=20261129"></script>
 </head>
-<body data-layout="index" data-brand-sub="Student OS · Go · SQLite" data-footer-note="Design · Parchment / Neumorphic / Petrol" data-footer-stack="HTML5 · CSS · JS · Go · SQLite">
+<body data-layout="index" data-brand-sub="Student OS · Go · SQLite" data-footer-note="Design · Sage / Olive / Ivory" data-footer-stack="HTML5 · CSS · JS · Go · SQLite">
     <a class="skip-link" href="#main">К основному содержимому</a>
+    <div class="bg-aura-layer" aria-hidden="true">
+        <span class="aura-wave aura-wave--sage"></span>
+        <span class="aura-wave aura-wave--ivory"></span>
+        <span class="aura-wave aura-wave--olive"></span>
+        <span class="aura-glow"></span>
+        <span class="bokeh bokeh--1"></span>
+        <span class="bokeh bokeh--2"></span>
+        <span class="bokeh bokeh--3"></span>
+        <span class="bg-aura-veil"></span>
+    </div>
     <header class="site-header"></header>
 
     <main class="main" id="main" tabindex="-1">
         <div class="container stack">
             <section class="panel hero">
                 <span class="hero-eyebrow">Учебный сервис · 2026</span>
-                <h1 class="hero-title">Всё нужное студенту — <em>в одном месте</em></h1>
+                <h1 class="greeting-line">Привет, <span class="greeting-name" id="greetingName">друг</span>!</h1>
                 <p class="hero-text">
-                    Минимальная, но честная платформа: регистрация с&nbsp;безопасным хэшем пароля,
-                    сессии в&nbsp;SQLite, роли, каталог курсов, запись на&nbsp;них, задания, оценки
+                    Всё нужное студенту — <em>в одном месте</em>. Регистрация с&nbsp;безопасным
+                    хэшем пароля, сессии в&nbsp;SQLite, роли, каталог курсов, задания, оценки
                     и&nbsp;лента дедлайнов. Официальное расписание ТКСУ — рядом.
-                    Интерфейс&nbsp;— на&nbsp;чистых HTML, CSS и&nbsp;JavaScript. Backend&nbsp;— на&nbsp;Go.
                 </p>
+                <div class="hero-greeting">
+                    <label class="field-label" for="visitorName">Как вас зовут?</label>
+                    <div class="greeting-row">
+                        <input type="text" id="visitorName" class="control" maxlength="40" autocomplete="given-name" placeholder="Впишите имя" aria-describedby="greetingHint">
+                        <button type="button" id="greetBtn" class="btn">Приветствовать</button>
+                    </div>
+                    <p class="helper greeting-hint" id="greetingHint">Имя появится в приветствии и сохранится в этом браузере.</p>
+                </div>
                 <div class="hero-actions">
                     <a href="register" class="btn">
                         Создать аккаунт
@@ -82,11 +99,11 @@
 
     <footer class="site-footer"></footer>
 
-    <script src="js/config.js?v=20261106"></script>
-    <script src="js/core/api-client.js?v=20261106"></script>
-    <script src="js/core/format.js?v=20261106"></script>
-    <script src="js/core/layout.js?v=20261106"></script>
-    <script src="js/common.js?v=20261106"></script>
-    <script src="js/index.js?v=20261106"></script>
+    <script src="js/config.js?v=20261129"></script>
+    <script src="js/core/api-client.js?v=20261129"></script>
+    <script src="js/core/format.js?v=20261129"></script>
+    <script src="js/core/layout.js?v=20261129"></script>
+    <script src="js/common.js?v=20261129"></script>
+    <script src="js/index.js?v=20261129"></script>
 </body>
 </html>

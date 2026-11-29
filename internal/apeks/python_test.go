@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"testing"
@@ -46,14 +47,56 @@ func parserScript(t *testing.T) string {
 
 // fakeInterpreter — подставный «python3»: скрипт видит аргументы и окружение
 // ровно так, как их передаёт мост, и отвечает заготовленным выводом.
+//
+// Подставной интерпретатор — POSIX sh, поэтому на Windows этих проверок нет:
+// Go там не запускает файл без расширения, а портировать каждое тело на .cmd
+// значило бы проверять другой договор. Паритет разбора при этом проверяется
+// настоящим интерпретатором (lookPython), и это говорит о разборе больше.
 func fakeInterpreter(t *testing.T, body string) string {
 	t.Helper()
+
+	if runtime.GOOS == "windows" {
+		t.Skip("подставной интерпретатор — POSIX sh; на Windows проверка запуска не выполняется")
+	}
 
 	path := filepath.Join(t.TempDir(), "fake-python")
 	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+body+"\n"), 0o755); err != nil {
 		t.Fatalf("подставной интерпретатор не записать: %v", err)
 	}
 	return path
+}
+
+// lookPython находит настоящий интерпретатор для проверок паритета.
+//
+// defaultPythonBin — не всегда ответ на Windows: в PATH стоит заглушка
+// Microsoft Store (python3.exe в WindowsApps), которая находится LookPath и
+// падает при запуске. Поэтому кандидат проверяется запуском, а не наличием
+// файла, и PYTHON_BIN оператора идёт первым — ровно так же, как у сервера.
+func lookPython(t *testing.T) string {
+	t.Helper()
+
+	candidates := []string{os.Getenv("PYTHON_BIN"), defaultPythonBin, "python", "py"}
+	seen := map[string]bool{}
+	for _, candidate := range candidates {
+		candidate = strings.TrimSpace(candidate)
+		if candidate == "" || seen[candidate] {
+			continue
+		}
+		seen[candidate] = true
+
+		path, err := exec.LookPath(candidate)
+		if err != nil {
+			continue
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		err = exec.CommandContext(ctx, path, "-c", "import sys").Run()
+		cancel()
+		if err == nil {
+			return path
+		}
+	}
+	t.Skip("настоящий python не найден (проверены PYTHON_BIN, python3, python, py): паритет разбора не проверен")
+	return ""
 }
 
 // newTestPython собирает мост с подставным интерпретатором и настоящим
@@ -321,10 +364,7 @@ func TestPythonSharesMonthBoundsWithGoClient(t *testing.T) {
 // поля. Идентификаторы строк сравниваются отдельно: у Go-версии это id пары у
 // источника, у Python-моста — отпечаток содержимого (parser.py его не сохраняет).
 func TestPythonParserMatchesGoParser(t *testing.T) {
-	python, err := exec.LookPath(defaultPythonBin)
-	if err != nil {
-		t.Skipf("%s не найден: паритет Python-разбора и Go-разбора не проверен", defaultPythonBin)
-	}
+	python := lookPython(t)
 
 	script := parserScript(t)
 	fixture, err := filepath.Abs(fixturePath())
@@ -339,6 +379,9 @@ func TestPythonParserMatchesGoParser(t *testing.T) {
 	// там, где стоит только интерпретатор.
 	cmd := exec.CommandContext(ctx, python, script, "--from-file", fixture)
 	cmd.Dir = filepath.Dir(script)
+	// Та же кодировка, что ставит мост: без неё русская Windows отдаёт JSON в
+	// cp1251, и паритет «падает» на кириллице, хотя разбор одинаковый.
+	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8", "PYTHONUTF8=1")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("python3 %s --from-file: %v\n%s", script, err, out)
@@ -390,10 +433,7 @@ func TestPythonParserMatchesGoParser(t *testing.T) {
 // ключей источника. Сходиться обязан набор, а не последовательность — отсюда
 // сортировка перед сравнением.
 func TestPythonGroupsMatchGoParser(t *testing.T) {
-	python, err := exec.LookPath(defaultPythonBin)
-	if err != nil {
-		t.Skipf("%s не найден: паритет Python-разбора и Go-разбора каталога не проверен", defaultPythonBin)
-	}
+	python := lookPython(t)
 
 	script := parserScript(t)
 	fixture, err := filepath.Abs(groupsFixturePath())
@@ -406,6 +446,7 @@ func TestPythonGroupsMatchGoParser(t *testing.T) {
 
 	cmd := exec.CommandContext(ctx, python, script, "--groups", "--from-file", fixture)
 	cmd.Dir = filepath.Dir(script)
+	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8", "PYTHONUTF8=1")
 	out, err := cmd.Output()
 	if err != nil {
 		var exitErr *exec.ExitError
@@ -447,5 +488,76 @@ func TestPythonGroupsMatchGoParser(t *testing.T) {
 			t.Errorf("группа %d (%s) разошлась:\n  python %+v\n  go     %+v",
 				i, fromGo[i].ID, fromPython[i], fromGo[i])
 		}
+	}
+}
+
+// TestParserEnvForcesUTF8 — регрессия на русскую Windows: до правки en dash из
+// ответа парсера приезжал байтом 0x96, время пары не делилось на начало и конец,
+// а в базе оставался U+FFFD. Кодировку задаёт мост, и унаследованное значение
+// оператора не должно её перебить.
+func TestParserEnvForcesUTF8(t *testing.T) {
+	env := parserEnv([]string{
+		"PATH=/usr/bin",
+		"APEKS_TOKEN=чужой",
+		"APEKS_API_URL=https://evil.example",
+		"PYTHONIOENCODING=cp1251",
+		"PYTHONUTF8=0",
+	}, "свой-токен", "https://apeks.example")
+
+	got := map[string]string{}
+	for _, item := range env {
+		key, value, ok := strings.Cut(item, "=")
+		if !ok {
+			t.Fatalf("строка окружения без '=': %q", item)
+		}
+		if _, seen := got[key]; seen {
+			t.Errorf("переменная %q встречается дважды", key)
+		}
+		got[key] = value
+	}
+
+	want := map[string]string{
+		"PATH":               "/usr/bin",
+		"APEKS_TOKEN":        "свой-токен",
+		"APEKS_API_URL":      "https://apeks.example",
+		"PYTHONIOENCODING":   "utf-8",
+		"PYTHONUTF8":         "1",
+	}
+	for key, value := range want {
+		if got[key] != value {
+			t.Errorf("%s = %q, ожидали %q", key, got[key], value)
+		}
+	}
+	if len(got) != len(want) {
+		t.Errorf("в окружении лишние переменные: %v", got)
+	}
+}
+
+// TestSplitTimeSurvivesBrokenDash — строки, импортированные до правки кодировки,
+// уже лежат в базе с U+FFFD вместо тире. Разбор обязан вернуть начало и конец,
+// а не «время неизвестно».
+func TestSplitTimeSurvivesBrokenDash(t *testing.T) {
+	cases := []struct {
+		name  string
+		input string
+		start string
+		end   string
+	}{
+		{"en dash", "08:30 – 10:05", "08:30", "10:05"},
+		{"hyphen", "08:30 - 10:05", "08:30", "10:05"},
+		{"битый en dash из cp1251", "08:30 \uFFFD 10:05", "08:30", "10:05"},
+		{"без пробелов", "08:30–10:05", "08:30", "10:05"},
+		{"неразрывный пробел", "08:30\u00a0–\u00a010:05", "08:30", "10:05"},
+		{"пусто", "", "", ""},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			start, end := splitTime(c.input)
+			if start != c.start || end != c.end {
+				t.Errorf("splitTime(%q) = (%q, %q), ожидали (%q, %q)",
+					c.input, start, end, c.start, c.end)
+			}
+		})
 	}
 }

@@ -392,6 +392,12 @@ func (p *Python) parserError(err error, stderr *cappedWriter) error {
 		return fmt.Errorf("%w (код 2): %s", ErrParserUnavailable, reason)
 	case 1:
 		return fmt.Errorf("apeks: парсер не привёз расписание (код 1): %s", reason)
+	// 9009 — не код выхода парсера, а ответ заглушки Microsoft Store: файл
+	// python3.exe в WindowsApps есть в PATH, но запускать его нечего. Без этой
+	// ветки админ видел бы «запуск парсера не удался» и не знал, что чинится
+	// это переменной PYTHON_BIN, а не токеном.
+	case 9009:
+		return fmt.Errorf("%w (код 9009): интерпретатор %s не запускается — на Windows это обычно заглушка Microsoft Store; задайте PYTHON_BIN полным путём к python.exe", ErrParserUnavailable, p.python)
 	default:
 		return fmt.Errorf("apeks: запуск парсера не удался: %s", reason)
 	}
@@ -409,34 +415,59 @@ func (p *Python) scrub(text string) string {
 	return text
 }
 
-// parserEnv возвращает окружение дочернего процесса с одним изменением:
-// APEKS_TOKEN и APEKS_API_URL берутся из собранного клиента, а не от наследника.
+// parserEnv возвращает окружение дочернего процесса с изменениями:
+// APEKS_TOKEN и APEKS_API_URL берутся из собранного клиента, а не от наследника,
+// а вывод парсера принудительно переводится в UTF-8.
+//
+// PYTHONIOENCODING обязателен на Windows и в любой локали, где кодировка
+// консоли — не UTF-8. fetch.py печатает JSON с ensure_ascii=False, и en dash
+// «–» из parser.py в cp1251/cp866 либо роняет запись, либо превращается в
+// байт 0x96, который Go читает как U+FFFD. Страница тогда показывает
+// «08:30 ? 10:05», а время пары не разбирается на начало и конец. Проверка
+// воспроизводится одним импортом месяца на русской Windows — без этой
+// переменной баг есть, с ней — нет.
 //
 // Дубликаты вырезаются, а не дописываются: getenv оставляет первое или
 // последнее вхождение в зависимости от библиотеки, и полагаться на это значит
-// однажды отправить парсеру чужой токен из окружения деплоя.
+// однажды отправить парсеру чужой токен из окружения деплоя. То же касается
+// кодировки: унаследованный PYTHONIOENCODING оператора не должен победить.
 func parserEnv(environ []string, token, baseURL string) []string {
 	out := make([]string, 0, len(environ)+2)
 	for _, item := range environ {
-		if strings.HasPrefix(item, "APEKS_TOKEN=") || strings.HasPrefix(item, "APEKS_API_URL=") {
+		switch {
+		case strings.HasPrefix(item, "APEKS_TOKEN="),
+			strings.HasPrefix(item, "APEKS_API_URL="),
+			strings.HasPrefix(item, "PYTHONIOENCODING="),
+			strings.HasPrefix(item, "PYTHONUTF8="):
 			continue
 		}
 		out = append(out, item)
 	}
-	return append(out, "APEKS_TOKEN="+token, "APEKS_API_URL="+baseURL)
+	return append(out,
+		"APEKS_TOKEN="+token,
+		"APEKS_API_URL="+baseURL,
+		"PYTHONIOENCODING=utf-8",
+		"PYTHONUTF8=1",
+	)
 }
 
 // splitTime разбирает «08:30 – 10:05» на начало и конец.
 //
 // Тире — такое же, как у источника (en dash), поэтому разделитель ищется среди
 // трёх вариантов, а не берётся литералом: с другим знаком пара не должна
-// превращаться в «время неизвестно».
+// превращаться в «время неизвестно». Кроме того, до правки окружения парсера
+// (PYTHONIOENCODING=utf-8) en dash приезжал сюда байтом 0x96, а Go читал его как
+// U+FFFD: «08:30 � 10:05». Такие строки уже лежат в базе у тех, кто импортировал
+// месяц раньше, и повторный импорт их не обязан ждать — поэтому U+FFFD
+// возвращается на место до разбора, а не считается «временем неизвестно».
 func splitTime(value string) (start string, end string) {
 	text := norm(value)
 	if text == "" {
 		return "", ""
 	}
-	for _, sep := range []string{" – ", " — ", " - ", "~"} {
+	text = strings.ReplaceAll(text, "\uFFFD", "–")
+	text = strings.ReplaceAll(text, "\u00a0", " ")
+	for _, sep := range []string{" – ", " — ", " - ", "–", "—", "~"} {
 		if parts := strings.SplitN(text, sep, 2); len(parts) == 2 {
 			return strings.TrimSpace(parts[0]), strings.TrimSpace(parts[1])
 		}

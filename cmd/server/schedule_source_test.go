@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -74,11 +75,19 @@ func stubParser(t *testing.T) string {
 
 // stubPython — исполняемая заглушка интерпретатора: LookPath требует файл с
 // битом исполнения.
+//
+// На Windows бита исполнения нет, а Go не запускает файл без расширения: имя
+// без .cmd/.bat/.exe не находится, и тест «источник поднялся» падал бы с
+// причиной PYTHON_BIN при исправном коде. Заглушка там — batch-файл.
 func stubPython(t *testing.T) string {
 	t.Helper()
 
-	path := filepath.Join(t.TempDir(), "python3")
-	if err := os.WriteFile(path, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+	name, body := "python3", "#!/bin/sh\nexit 0\n"
+	if runtime.GOOS == "windows" {
+		name, body = "python3.cmd", "@echo off\r\nexit /b 0\r\n"
+	}
+	path := filepath.Join(t.TempDir(), name)
+	if err := os.WriteFile(path, []byte(body), 0o700); err != nil {
 		t.Fatalf("записать заглушку python: %v", err)
 	}
 

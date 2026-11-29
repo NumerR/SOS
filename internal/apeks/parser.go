@@ -121,6 +121,11 @@ type rawLesson struct {
 // «институт -> направление -> группа»; обход ровно трёхуровневый, как в
 // get_groups() у Python-версии.
 //
+// Источник держит одноимённые группы в нескольких курсах: «Б-ИСиТ-11» висит
+// и в 1, и во 2 курсе, хотя имя однозначно говорит, что это 1 курс. Такие
+// старые копии убираются здесь же, до базы (dedupeGroups), — иначе админ
+// видит 240 лишних строк, а ResolveGroup по имени падает неоднозначностью.
+//
 // Порядок групп не гарантирован: у Go-версии это обход словаря, и он же влияет
 // только на то, в каком порядке строки лягут в базу — страница читает каталог
 // со своим ORDER BY.
@@ -132,7 +137,7 @@ func ParseGroups(data []byte) ([]Group, error) {
 		return nil, errors.New("apeks: каталог групп пришёл в неизвестном формате")
 	}
 
-	groups := make([]Group, 0, 64)
+	candidates := make([]groupCandidate, 0, 64)
 	for _, department := range payload.Groups {
 		for _, course := range department.Items {
 			for _, group := range course.Items {
@@ -141,29 +146,161 @@ func ParseGroups(data []byte) ([]Group, error) {
 				if id == "" || name == "" {
 					continue
 				}
-				groups = append(groups, Group{
-					ID:         id,
-					Name:       name,
-					Department: norm(department.Name),
-					Course:     norm(course.Name),
+				candidates = append(candidates, groupCandidate{
+					Group: Group{
+						ID:         id,
+						Name:       name,
+						Department: norm(department.Name),
+						Course:     norm(course.Name),
+					},
+					rank: groupRankOf(name, course.Name, group.NamePublic, group.StudentCount),
 				})
 			}
 		}
 	}
 
-	if len(groups) == 0 {
+	if len(candidates) == 0 {
 		return nil, errors.New("apeks: источник вернул пустой каталог групп")
 	}
 
-	return groups, nil
+	return dedupeGroups(candidates), nil
+}
+
+// groupCandidate — строка каталога вместе с признаками, по которым выбирается
+// живая копия среди одноимённых. Признаки наружу не уходят: Group остаётся
+// тем же контрактом, что и у Python-моста (id/name/department/course).
+type groupCandidate struct {
+	Group Group
+	rank  groupRank
+}
+
+// groupRank — тот же набор признаков, что и _rank() в groups.py. Порядок
+// сравнения совпадает с Python-версией до последнего поля, иначе два движка
+// начали бы показывать разные каталоги на одном и том же ответе.
+type groupRank struct {
+	match       int
+	distance    int
+	public      bool
+	hasStudents bool
+	students    int
+}
+
+func (a groupRank) better(b groupRank) bool {
+	if a.match != b.match {
+		return a.match > b.match
+	}
+	if a.distance != b.distance {
+		return a.distance > b.distance // ближайший курс: -1 лучше -4
+	}
+	if a.public != b.public {
+		return a.public
+	}
+	if a.hasStudents != b.hasStudents {
+		return a.hasStudents
+	}
+	return a.students > b.students
+}
+
+func (a groupRank) equal(b groupRank) bool {
+	return a.match == b.match && a.distance == b.distance &&
+		a.public == b.public && a.hasStudents == b.hasStudents &&
+		a.students == b.students
+}
+
+// groupExpectedCourse — курс из хвоста имени: «Б-ИСиТ-11» → 1,
+// «О-Акушерство-1» → 1, «Б-ИСиТ-22/1» → 2 (/1 — подгруппа).
+// -1 означает, что имя не несёт курс и признак не используется.
+func groupExpectedCourse(name string) int {
+	base := strings.TrimSpace(name)
+	if slash := strings.IndexByte(base, '/'); slash >= 0 {
+		base = base[:slash]
+	}
+	if dash := strings.LastIndexByte(base, '-'); dash >= 0 {
+		base = base[dash+1:]
+	}
+	if base == "" {
+		return -1
+	}
+	for i := 0; i < len(base); i++ {
+		if base[i] < '0' || base[i] > '9' {
+			return -1
+		}
+	}
+	return int(base[0] - '0')
+}
+
+// groupListedCourse — число из подписи узла «2 курс». -1, если подписи нет.
+func groupListedCourse(course string) int {
+	text := strings.TrimSpace(course)
+	i := 0
+	for i < len(text) && text[i] >= '0' && text[i] <= '9' {
+		i++
+	}
+	if i == 0 {
+		return -1
+	}
+	value, err := strconv.Atoi(text[:i])
+	if err != nil {
+		return -1
+	}
+	return value
+}
+
+func groupRankOf(name, course, public string, students flex) groupRank {
+	rank := groupRank{distance: -99}
+	expected, listed := groupExpectedCourse(name), groupListedCourse(course)
+	if expected >= 0 && listed >= 0 {
+		rank.match = 1
+		if expected == listed {
+			rank.distance = 0
+		} else {
+			distance := listed - expected
+			if distance < 0 {
+				distance = -distance
+			}
+			rank.distance = -distance
+		}
+	}
+	rank.public = strings.TrimSpace(public) != ""
+	rank.hasStudents = strings.TrimSpace(students.String()) != ""
+	rank.students = students.Int()
+	return rank
+}
+
+func dedupeGroups(candidates []groupCandidate) []Group {
+	best := make(map[string]int, len(candidates))
+	keyOf := func(g Group) string { return g.Department + "\x00" + g.Name }
+
+	for i, candidate := range candidates {
+		key := keyOf(candidate.Group)
+		current, ok := best[key]
+		if !ok {
+			best[key] = i
+			continue
+		}
+		if candidate.rank.better(candidates[current].rank) ||
+			(candidate.rank.equal(candidates[current].rank) && candidate.Group.ID < candidates[current].Group.ID) {
+			best[key] = i
+		}
+	}
+
+	kept := make([]Group, 0, len(best))
+	for i, candidate := range candidates {
+		if best[keyOf(candidate.Group)] == i {
+			kept = append(kept, candidate.Group)
+		}
+	}
+	return kept
 }
 
 // groupNode — узел дерева групп. Одна и та же форма на всех трёх уровнях,
 // поэтому рекурсивный тип вместо трёх структур.
 type groupNode struct {
-	ID    flex   `json:"id"`
-	Name  string `json:"name"`
-	Items nodes  `json:"items"`
+	ID           flex   `json:"id"`
+	Name         string `json:"name"`
+	NamePublic   string `json:"name_public"`
+	StudentCount flex   `json:"student_count"`
+	Items        nodes  `json:"items"`
 }
 
 // nodes — уровень дерева групп, который может прийти пустым списком.

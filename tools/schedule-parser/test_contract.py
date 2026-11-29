@@ -25,6 +25,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -49,8 +50,11 @@ def ok(condition: bool, name: str, detail: str = "") -> None:
 
 
 def run(args: list[str]) -> tuple[int, str, str]:
+    # fetch.py пишет stdout в UTF-8 (иначе кириллица и «–» погибают в cp1251),
+    # поэтому читающий конец тоже обязан декодировать UTF-8, а не локальную
+    # кодировку Windows: здесь это ловилось падением потока чтения в stream.
     proc = subprocess.run([sys.executable, str(FETCH), *args],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8")
     return proc.returncode, proc.stdout, proc.stderr
 
 
@@ -62,15 +66,66 @@ def check_groups() -> None:
 
     data = json.loads(out)
     rows = data.get("groups", [])
-    ok(len(rows) == 13, "в каталоге ровно группы фикстуры", f"получено {len(rows)}")
+    ok(len(rows) == 11, "в каталоге 11 групп фикстуры без старых копий",
+       f"получено {len(rows)}")
     named = [g for g in rows if g.get("id") and g.get("name")]
     ok(len(named) == len(rows), "у каждой группы есть id и имя",
        f"{len(named)} из {len(rows)}")
-    known = next((g for g in rows if g.get("id") == "494"), None)
+    names = [g.get("name") for g in rows]
+    ok(len(names) == len(set(names)), "одноимённые группы не повторяются",
+       f"{len(names) - len(set(names))} лишних")
+    by_id = {g.get("id"): g for g in rows}
+    ok(by_id.get("837", {}).get("course") == "1 курс" and "262" not in by_id,
+       "Б-Арх-11 оставлена в 1 курсе, копия из 2 курса убрана")
+    ok(by_id.get("793", {}).get("course") == "1 курс" and "396" not in by_id,
+       "О-Акушерство-1 оставлена в 1 курсе, копия из 2 курса убрана")
+    known = by_id.get("494")
     ok(known is not None and known["name"] == "Б-ИСиТ-22",
        "группа 494 названа как в источнике", json.dumps(known, ensure_ascii=False))
     ok(all(g.get("department") and g.get("course") for g in rows),
        "заполнены институт и курс — страница показывает их в подсказке")
+
+
+def check_groups_dedupe() -> None:
+    """Правило курса из имени на всех формах хвоста, не только на фикстуре."""
+    courses: dict[str, dict] = {}
+
+    def add(course: str, gid: str, name: str, public: str, students: int | None) -> None:
+        node = courses.setdefault(course, {"name": course, "items": {}})
+        node["items"][gid] = {
+            "id": gid, "name": name, "name_public": public, "student_count": students,
+        }
+
+    add("1 курс", "838", "Б-ИСиТ-11", "Б-ИСиТ-11", 30)
+    add("2 курс", "263", "Б-ИСиТ-11", "Б-ИСиТ-11", 4)
+    add("1 курс", "793", "О-Акушерство-1", "О-Акушерство-1", 4)
+    add("2 курс", "396", "О-Акушерство-1", "О-Акушерство-1", None)
+    add("5 курс", "740", "Б-ПРЛ-51", "Б-ПРЛ-51", 23)
+    add("5 курс", "913", "Б-ПРЛ-51", "", None)
+    add("2 курс", "334", "Б-ПРИЯ-12", "Б-ПРИЯ-12", None)
+    add("5 курс", "883", "Б-ПРИЯ-12", "Б-ПРИЯ-12", 3)
+    add("3 курс", "494", "Б-ИСиТ-22", "Б-ИСиТ-22", 31)
+
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "groups.json"
+        path.write_text(
+            json.dumps({"groups": {"1": {"name": "Институт", "items": courses}}},
+                       ensure_ascii=False),
+            encoding="utf-8",
+        )
+        code, out, err = run(["--groups", "--from-file", str(path)])
+
+    ok(code == 0, "каталог с повторами разобран без ошибки", f"код {code} {err.strip()[:120]}")
+    if code != 0:
+        return
+    rows = {g["id"]: g for g in json.loads(out)["groups"]}
+    ok(set(rows) == {"838", "793", "740", "334", "494"},
+       "осталась по одной живой копии каждого имени", ", ".join(sorted(rows)))
+    want = {"838": "1 курс", "793": "1 курс", "740": "5 курс",
+            "334": "2 курс", "494": "3 курс"}
+    ok(all(rows[g]["course"] == c for g, c in want.items()),
+       "выбор копии совпадает с правилом курса из имени",
+       json.dumps({g: rows[g]["course"] for g in want}, ensure_ascii=False))
 
 
 def check_month() -> None:
@@ -123,6 +178,7 @@ def main() -> None:
             raise SystemExit(2)
 
     check_groups()
+    check_groups_dedupe()
     check_month()
     check_stdout_is_clean()
 

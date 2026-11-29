@@ -174,8 +174,26 @@ func (e *scheduleSourceEnv) callAdminGET(t *testing.T, role, target string, hand
 func (e *scheduleSourceEnv) seedCatalog(t *testing.T, groups ...store.SourceGroup) {
 	t.Helper()
 
-	if _, err := e.src.UpsertGroups(context.Background(), apeks.Source, groups); err != nil {
+	if _, _, err := e.src.UpsertGroups(context.Background(), apeks.Source, groups); err != nil {
 		t.Fatalf("наполнить каталог: %v", err)
+	}
+}
+
+// seedCatalogKeeping добавляет группу, не вычищая остальные. Нужен только
+// тестам, которые намеренно создают состояние «две группы с одним именем»:
+// настоящая синхронизация full snapshot так делать не может, а ResolveGroup
+// обязан уметь на такой случай отвечать 422, если состояние уже лежит в базе.
+func (e *scheduleSourceEnv) seedCatalogKeeping(t *testing.T, group store.SourceGroup) {
+	t.Helper()
+
+	_, err := e.db.ExecContext(context.Background(), `
+		INSERT INTO schedule_source_groups (source, external_id, name, department, course, updated_at)
+		VALUES (?, ?, ?, ?, ?, unixepoch())
+		ON CONFLICT (source, external_id) DO UPDATE SET
+			name = excluded.name, department = excluded.department, course = excluded.course
+	`, apeks.Source, group.ExternalID, group.Name, group.Department, group.Course)
+	if err != nil {
+		t.Fatalf("добавить группу без чистки каталога: %v", err)
 	}
 }
 
