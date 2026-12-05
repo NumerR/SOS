@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Регистрация · SOS</title>
-    <link rel="stylesheet" href="css/style.css?v=20261129">
-    <script src="js/core/theme.js?v=20261129"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261205">
+    <script src="js/core/theme.js?v=20261205"></script>
 </head>
 <body data-layout="register" data-brand-sub="Новый аккаунт">
     <a class="skip-link" href="#main">К основному содержимому</a>
@@ -19,81 +19,85 @@
         <span class="bokeh bokeh--3"></span>
         <span class="bg-aura-veil"></span>
     </div>
-    <header class="site-header"></header>
+    <div class="app-shell">
+        <div class="app-content">
+            <header class="site-header"></header>
 
-    <main class="main auth-wrap" id="main" tabindex="-1">
-        <section class="panel auth-card">
-            <div class="auth-head">
-                <span class="section-index">02</span>
-                <h1 class="auth-title">Создать аккаунт</h1>
-            </div>
-            <p class="auth-sub">Пароль хэшируется на сервере, в открытом виде не хранится.</p>
+            <main class="main auth-wrap" id="main" tabindex="-1">
+                <section class="panel auth-card">
+                    <div class="auth-head">
+                        <span class="section-index">02</span>
+                        <h1 class="auth-title">Создать аккаунт</h1>
+                    </div>
+                    <p class="auth-sub">Пароль хэшируется на сервере, в открытом виде не хранится.</p>
 
-            <form id="authForm" class="form" data-endpoint="/api/auth/register" novalidate>
-                <fieldset class="field radio-group" aria-describedby="roleHelper message">
-                    <legend class="field-label">Кто вы</legend>
+                    <form id="authForm" class="form" data-endpoint="/api/auth/register" novalidate>
+                        <fieldset class="field radio-group" aria-describedby="roleHelper message">
+                            <legend class="field-label">Кто вы</legend>
 
-                    <label class="radio-card">
-                        <input type="radio" name="role" value="student" checked>
-                        <span class="radio-dot" aria-hidden="true"></span>
-                        <span class="radio-body">
-                            <span class="radio-title">Студент</span>
-                            <span class="radio-desc">Просматривает каталог и записывается на курсы.</span>
-                        </span>
-                    </label>
+                            <label class="radio-card">
+                                <input type="radio" name="role" value="student" checked>
+                                <span class="radio-dot" aria-hidden="true"></span>
+                                <span class="radio-body">
+                                    <span class="radio-title">Студент</span>
+                                    <span class="radio-desc">Просматривает каталог и записывается на курсы.</span>
+                                </span>
+                            </label>
 
-                    <p class="helper" id="roleHelper">Роль преподавателя или администратора выдаёт администратор в кабинете
-                        управления — при регистрации её выбрать нельзя.</p>
-                </fieldset>
+                            <p class="helper" id="roleHelper">Роль преподавателя или администратора выдаёт администратор в кабинете
+                                управления — при регистрации её выбрать нельзя.</p>
+                        </fieldset>
 
-                <label class="field">
-                    <span class="field-label">Логин</span>
-                    <input class="control" type="text" name="username" required
-                           minlength="3" maxlength="32" autocomplete="username" placeholder="ivanov"
-                           aria-describedby="usernameHelper message">
-                    <span class="helper" id="usernameHelper">3–32 символа: буквы, цифры, точка, дефис, подчёркивание.</span>
-                </label>
+                        <label class="field">
+                            <span class="field-label">Логин</span>
+                            <input class="control" type="text" name="username" required
+                                   minlength="3" maxlength="32" autocomplete="username" placeholder="ivanov"
+                                   aria-describedby="usernameHelper message">
+                            <span class="helper" id="usernameHelper">3–32 символа: буквы, цифры, точка, дефис, подчёркивание.</span>
+                        </label>
 
-                <label class="field">
-                    <span class="field-label">Email</span>
-                    <input class="control" type="email" name="email" required
-                           autocomplete="email" placeholder="student@example.com"
-                           aria-describedby="message">
-                </label>
+                        <label class="field">
+                            <span class="field-label">Email</span>
+                            <input class="control" type="email" name="email" required
+                                   autocomplete="email" placeholder="student@example.com"
+                                   aria-describedby="message">
+                        </label>
 
-                <label class="field">
-                    <span class="field-label">Полное имя</span>
-                    <input class="control" type="text" name="full_name" maxlength="100"
-                           autocomplete="name" placeholder="Иванов Иван Иванович"
-                           aria-describedby="message">
-                </label>
+                        <label class="field">
+                            <span class="field-label">Полное имя</span>
+                            <input class="control" type="text" name="full_name" maxlength="100"
+                                   autocomplete="name" placeholder="Иванов Иван Иванович"
+                                   aria-describedby="message">
+                        </label>
 
-                <label class="field">
-                    <span class="field-label">Пароль</span>
-                    <input class="control" type="password" name="password" required
-                           minlength="8" autocomplete="new-password" placeholder="Минимум 8 символов"
-                           aria-describedby="message">
-                </label>
+                        <label class="field">
+                            <span class="field-label">Пароль</span>
+                            <input class="control" type="password" name="password" required
+                                   minlength="8" autocomplete="new-password" placeholder="Минимум 8 символов"
+                                   aria-describedby="message">
+                        </label>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn">
-                        Зарегистрироваться
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </button>
-                </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn">
+                                Зарегистрироваться
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </button>
+                        </div>
 
-                <p id="message" class="message hidden" role="status"></p>
-            </form>
+                        <p id="message" class="message hidden" role="status"></p>
+                    </form>
 
-            <p class="form-foot">Уже есть аккаунт? <a href="login">Войти</a></p>
-        </section>
-    </main>
+                    <p class="form-foot">Уже есть аккаунт? <a href="login">Войти</a></p>
+                </section>
+            </main>
+        </div>
+    </div>
 
-    <script src="js/config.js?v=20261129"></script>
-    <script src="js/core/api-client.js?v=20261129"></script>
-    <script src="js/core/format.js?v=20261129"></script>
-    <script src="js/core/layout.js?v=20261129"></script>
-    <script src="js/common.js?v=20261129"></script>
-    <script src="js/auth.js?v=20261129"></script>
+    <script src="js/config.js?v=20261205"></script>
+    <script src="js/core/api-client.js?v=20261205"></script>
+    <script src="js/core/format.js?v=20261205"></script>
+    <script src="js/core/layout.js?v=20261205"></script>
+    <script src="js/common.js?v=20261205"></script>
+    <script src="js/auth.js?v=20261205"></script>
 </body>
 </html>

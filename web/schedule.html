@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Расписание и ресурсы · SOS</title>
-    <link rel="stylesheet" href="css/style.css?v=20261129">
-    <script src="js/core/theme.js?v=20261129"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261205">
+    <script src="js/core/theme.js?v=20261205"></script>
 </head>
 <body data-layout="schedule" data-brand-sub="Расписание · Ресурсы" data-footer-note="Schedule · events · resources — one place">
     <a class="skip-link" href="#main">К основному содержимому</a>
@@ -19,285 +19,298 @@
         <span class="bokeh bokeh--3"></span>
         <span class="bg-aura-veil"></span>
     </div>
-    <header class="site-header"></header>
+    <div class="app-shell">
+        <div class="app-content">
+            <header class="site-header"></header>
 
-    <main class="main" id="main" tabindex="-1">
-        <div class="container stack">
-            <h1 class="page-title">Расписание и ресурсы</h1>
+            <main class="main" id="main" tabindex="-1">
+                <div class="container stack">
+                    <div class="page-hero">
+                        <div class="page-hero-text">
+                            <span class="page-eyebrow">Учебный календарь</span>
+                            <h1 class="page-title">Расписание</h1>
+                            <p class="page-sub">Пары на неделю по вашей группе: время, аудитория и преподаватель. Официальные данные источника ТКСУ.</p>
+                        </div>
+                        <div class="page-hero-actions">
+                            <a href="#timetable" class="btn">К сетке недели</a>
+                        </div>
+                    </div>
 
-            <section id="timetableSection" class="section">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">01</span> Официальное расписание пар</h2>
-                    <span class="section-rule"></span>
-                    <span class="section-note" id="sourceNameNote">источник: АПЭКС-ВУЗ</span>
-                </div>
+                    <section id="timetableSection" class="section">
+                        <div class="section-head">
+                            <h2 class="section-label"><span class="section-index">01</span> Официальное расписание пар</h2>
+                            <span class="section-rule"></span>
+                            <span class="section-note" id="sourceNameNote">источник: АПЭКС-ВУЗ</span>
+                        </div>
 
-                <div class="panel">
-                    <div class="sched-controls">
-                        <label class="field sched-group-field">
-                            <span class="field-label">Группа</span>
-                            <input class="control" type="search" id="groupInput" list="groupOptions"
-                                   maxlength="200" autocomplete="off" placeholder="Например: Б-ИСиТ-22"
-                                   aria-describedby="groupHelper">
-                            <datalist id="groupOptions"></datalist>
-                            <span class="helper" id="groupHelper">Каталог групп загружается…</span>
-                        </label>
+                        <div class="panel schedule-panel">
+                            <div class="sched-controls">
+                                <label class="field sched-group-field">
+                                    <span class="field-label">Группа</span>
+                                    <input class="control" type="search" id="groupInput" list="groupOptions"
+                                           maxlength="200" autocomplete="off" placeholder="Например: Б-ИСиТ-22"
+                                           aria-describedby="groupHelper">
+                                    <datalist id="groupOptions"></datalist>
+                                    <span class="helper" id="groupHelper">Каталог групп загружается…</span>
+                                </label>
 
-                        <div class="sched-week">
-                            <button id="prevWeek" class="btn btn-icon" type="button" title="Предыдущая неделя" aria-label="Предыдущая неделя">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                                <div class="sched-week">
+                                    <button id="prevWeek" class="btn btn-icon" type="button" title="Предыдущая неделя" aria-label="Предыдущая неделя">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                                    </button>
+                                    <span class="sched-week-label" id="weekLabel">—</span>
+                                    <button id="nextWeek" class="btn btn-icon" type="button" title="Следующая неделя" aria-label="Следующая неделя">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                                    </button>
+                                </div>
+
+                                <span class="spacer"></span>
+
+                                <button id="currentWeek" class="btn btn-secondary" type="button">Текущая неделя</button>
+                                <button id="refreshTimetable" class="btn btn-icon" type="button" title="Обновить" aria-label="Обновить расписание">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                                </button>
+                            </div>
+
+                            <nav class="sched-nav" id="groupNav" aria-label="Группы по институтам и курсам" hidden>
+                                <div class="sched-nav-row">
+                                    <span class="sched-nav-title">Институт</span>
+                                    <div class="sched-chips" id="instituteChips"></div>
+                                </div>
+                                <div class="sched-nav-row" id="courseRow" hidden>
+                                    <span class="sched-nav-title">Курс</span>
+                                    <div class="sched-chips" id="courseChips"></div>
+                                </div>
+                                <div class="sched-nav-row" id="navGroupRow" hidden>
+                                    <span class="sched-nav-title">Группа</span>
+                                    <div class="sched-chips" id="navGroupChips"></div>
+                                </div>
+                            </nav>
+
+                            <div id="timetable" class="sched-days">
+                                <div class="empty-state plain">
+                                    <span class="spinner" aria-hidden="true"></span>
+                                    <span class="empty-hint">Загрузка расписания…</span>
+                                </div>
+                            </div>
+
+                            <p class="sched-updated" id="updatedNote"></p>
+
+                            <div class="sched-source-line">
+                                <span class="sched-source-text">
+                                    Это копия, импортированная из <span id="sourceName">АПЭКС-ВУЗ</span>. Сайт вуза
+                                    запрещает встраивание на чужие страницы (заголовок безопасности
+                                    <code>X-Frame-Options</code>), поэтому показать оригинал здесь нельзя — открывайте
+                                    его по ссылке и сверяйтесь по нему.
+                                </span>
+                                <a class="btn btn-outline" id="sourceLink" target="_blank" rel="noopener noreferrer"
+                                   href="https://tksu.ru/bitrix/js/api-apeks-vuz/rasp-stud/rasp-stud.html">
+                                    Первоисточник
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="sourceManageSection" class="panel hidden">
+                        <div class="section-head">
+                            <h2 class="section-label"><span class="section-index">02</span> Источник расписания</h2>
+                            <span class="section-rule"></span>
+                            <span class="section-note">право schedule.source.manage</span>
+                        </div>
+
+                        <div class="source-stats">
+                            <span class="stat"><span class="stat-label">групп в каталоге</span><strong class="stat-value" id="statGroups">—</strong></span>
+                            <span class="stat"><span class="stat-label">пар в базе</span><strong class="stat-value" id="statLessons">—</strong></span>
+                            <span class="stat"><span class="stat-label">групп с расписанием</span><strong class="stat-value" id="statImportedGroups">—</strong></span>
+                        </div>
+
+                        <p class="card-text" id="sourceHint">Читаем состояние источника…</p>
+
+                        <div class="source-actions">
+                            <button id="syncGroupsBtn" class="btn btn-secondary" type="button">
+                                Синхронизировать группы
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
                             </button>
-                            <span class="sched-week-label" id="weekLabel">—</span>
-                            <button id="nextWeek" class="btn btn-icon" type="button" title="Следующая неделя" aria-label="Следующая неделя">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+
+                            <label class="field source-count">
+                                <span class="field-label">Месяцев подряд</span>
+                                <select class="control control-small" id="importCount" aria-describedby="countHelper sourceMsg">
+                                    <option value="1">1 — месяц этой недели</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                </select>
+                                <span class="helper" id="countHelper">Отсчёт — от месяца, который сейчас показан в расписании.</span>
+                            </label>
+
+                            <button id="importGroupBtn" class="btn btn-secondary" type="button">
+                                Импортировать эту группу
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
                             </button>
-                        </div>
 
-                        <span class="spacer"></span>
-
-                        <button id="currentWeek" class="btn btn-secondary" type="button">Текущая неделя</button>
-                        <button id="refreshTimetable" class="btn btn-icon" type="button" title="Обновить" aria-label="Обновить расписание">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-                        </button>
-                    </div>
-
-                    <nav class="sched-nav" id="groupNav" aria-label="Группы по институтам и курсам" hidden>
-                        <div class="sched-nav-row">
-                            <span class="sched-nav-title">Институт</span>
-                            <div class="sched-chips" id="instituteChips"></div>
-                        </div>
-                        <div class="sched-nav-row" id="courseRow" hidden>
-                            <span class="sched-nav-title">Курс</span>
-                            <div class="sched-chips" id="courseChips"></div>
-                        </div>
-                        <div class="sched-nav-row" id="navGroupRow" hidden>
-                            <span class="sched-nav-title">Группа</span>
-                            <div class="sched-chips" id="navGroupChips"></div>
-                        </div>
-                    </nav>
-
-                    <div id="timetable" class="sched-days">
-                        <div class="empty-state plain">
-                            <span class="spinner" aria-hidden="true"></span>
-                            <span class="empty-hint">Загрузка расписания…</span>
-                        </div>
-                    </div>
-
-                    <p class="sched-updated" id="updatedNote"></p>
-
-                    <div class="sched-source-line">
-                        <span class="sched-source-text">
-                            Это копия, импортированная из <span id="sourceName">АПЭКС-ВУЗ</span>. Сайт вуза
-                            запрещает встраивание на чужие страницы (заголовок безопасности
-                            <code>X-Frame-Options</code>), поэтому показать оригинал здесь нельзя — открывайте
-                            его по ссылке и сверяйтесь по нему.
-                        </span>
-                        <a class="btn btn-outline" id="sourceLink" target="_blank" rel="noopener noreferrer"
-                           href="https://tksu.ru/bitrix/js/api-apeks-vuz/rasp-stud/rasp-stud.html">
-                            Первоисточник
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14 21 3"/></svg>
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            <section id="sourceManageSection" class="panel hidden">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">02</span> Источник расписания</h2>
-                    <span class="section-rule"></span>
-                    <span class="section-note">право schedule.source.manage</span>
-                </div>
-
-                <div class="source-stats">
-                    <span class="stat"><span class="stat-label">групп в каталоге</span><strong class="stat-value" id="statGroups">—</strong></span>
-                    <span class="stat"><span class="stat-label">пар в базе</span><strong class="stat-value" id="statLessons">—</strong></span>
-                    <span class="stat"><span class="stat-label">групп с расписанием</span><strong class="stat-value" id="statImportedGroups">—</strong></span>
-                </div>
-
-                <p class="card-text" id="sourceHint">Читаем состояние источника…</p>
-
-                <div class="source-actions">
-                    <button id="syncGroupsBtn" class="btn btn-secondary" type="button">
-                        Синхронизировать группы
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-                    </button>
-
-                    <label class="field source-count">
-                        <span class="field-label">Месяцев подряд</span>
-                        <select class="control control-small" id="importCount" aria-describedby="countHelper sourceMsg">
-                            <option value="1">1 — месяц этой недели</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                        </select>
-                        <span class="helper" id="countHelper">Отсчёт — от месяца, который сейчас показан в расписании.</span>
-                    </label>
-
-                    <button id="importGroupBtn" class="btn btn-secondary" type="button">
-                        Импортировать эту группу
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-                    </button>
-
-                    <button id="importAllBtn" class="btn" type="button">
-                        Импортировать все группы
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-                    </button>
-                </div>
-
-                <!-- Прогресс массовой задачи. Не aria-live: панель опрашивает
-                     сервер каждые две секунды, и живая область объявляла бы
-                     «12 из 588» бесконечной считалкой. О результатах говорит
-                     sourceMsg ниже — он меняется редко и по делу. -->
-                <p class="card-text" id="sourceJobNote">Массовый импорт ещё не запускался.</p>
-
-                <p id="sourceMsg" class="message hidden" role="status"></p>
-            </section>
-
-            <section id="feedSection" class="section hidden">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">03</span> Моя лента · дедлайны и события</h2>
-                    <span class="section-rule"></span>
-                    <button id="refreshBtn" class="btn btn-icon" title="Обновить" aria-label="Обновить">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-                    </button>
-                </div>
-
-                <div class="panel">
-                    <div class="date-filter">
-                        <label class="field">
-                            <span class="field-label">С</span>
-                            <input class="control" type="date" id="fromDate">
-                        </label>
-                        <label class="field">
-                            <span class="field-label">По</span>
-                            <input class="control" type="date" id="toDate">
-                        </label>
-                        <span class="spacer"></span>
-                        <button id="applyFilter" class="btn btn-secondary">Применить</button>
-                    </div>
-
-                    <div id="feed" class="feed-list" style="margin-top:16px;">
-                        <div class="empty-state" style="border:0;box-shadow:none;background:transparent;">
-                            <span class="spinner" aria-hidden="true"></span>
-                            <span class="empty-hint">Загрузка ленты…</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section id="resourcesSection" class="section hidden">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">04</span> Полезные ресурсы</h2>
-                    <span class="section-rule"></span>
-                    <button id="refreshResources" class="btn btn-icon" title="Обновить" aria-label="Обновить">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-                    </button>
-                </div>
-
-                <div id="resources" class="grid grid-cards">
-                    <div class="empty-state">
-                        <span class="spinner" aria-hidden="true"></span>
-                        <span class="empty-hint">Загрузка ресурсов…</span>
-                    </div>
-                </div>
-
-                <section id="createResourceSection" class="panel hidden" style="margin-top:18px;">
-                    <div class="section-head">
-                        <h2 class="section-label"><span class="section-index">+</span> Добавить ресурс</h2>
-                        <span class="section-rule"></span>
-                        <span class="section-note">POST /api/resources</span>
-                    </div>
-
-                    <form id="resourceForm" class="form" novalidate>
-                        <label class="field">
-                            <span class="field-label">Название</span>
-                            <input class="control" type="text" name="title" required maxlength="200" placeholder="Например: Библиотека / Moodle / Стенд"
-                                   aria-describedby="resourceMsg">
-                        </label>
-
-                        <label class="field">
-                            <span class="field-label">Категория</span>
-                            <input class="control" type="text" name="category" maxlength="64" placeholder="Например: Материалы"
-                                   aria-describedby="resourceMsg">
-                        </label>
-
-                        <label class="field">
-                            <span class="field-label">Ссылка (URL)</span>
-                            <input class="control" type="url" name="url" maxlength="2000" placeholder="https://…"
-                                   aria-describedby="urlHelper resourceMsg">
-                            <span class="helper" id="urlHelper">Можно оставить пустым, если ресурс — не ссылка.</span>
-                        </label>
-
-                        <label class="field">
-                            <span class="field-label">Описание</span>
-                            <textarea class="control" name="description" maxlength="2000" rows="3" placeholder="Коротко: что это и зачем"
-                                      aria-describedby="resourceMsg"></textarea>
-                        </label>
-
-                        <div class="form-actions">
-                            <button type="submit" class="btn">
-                                Сохранить
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                            <button id="importAllBtn" class="btn" type="button">
+                                Импортировать все группы
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
                             </button>
                         </div>
 
-                        <p id="resourceMsg" class="message hidden" role="status"></p>
-                    </form>
-                </section>
-            </section>
+                        <!-- Прогресс массовой задачи. Не aria-live: панель опрашивает
+                             сервер каждые две секунды, и живая область объявляла бы
+                             «12 из 588» бесконечной считалкой. О результатах говорит
+                             sourceMsg ниже — он меняется редко и по делу. -->
+                        <p class="card-text" id="sourceJobNote">Массовый импорт ещё не запускался.</p>
 
-            <section id="eventsManageSection" class="panel hidden">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">05</span> Добавить событие</h2>
-                    <span class="section-rule"></span>
-                    <span class="section-note">POST /api/events</span>
-                </div>
+                        <p id="sourceMsg" class="message hidden" role="status"></p>
+                    </section>
 
-                <form id="eventForm" class="form" novalidate>
-                    <label class="field">
-                        <span class="field-label">Название</span>
-                        <input class="control" type="text" name="title" required maxlength="200" placeholder="Например: День открытых дверей"
-                               aria-describedby="eventMsg">
-                    </label>
+                    <section id="feedSection" class="section hidden">
+                        <div class="section-head">
+                            <h2 class="section-label"><span class="section-index">03</span> Моя лента · дедлайны и события</h2>
+                            <span class="section-rule"></span>
+                            <button id="refreshBtn" class="btn btn-icon" title="Обновить" aria-label="Обновить">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                            </button>
+                        </div>
 
-                    <label class="field">
-                        <span class="field-label">Дата и время</span>
-                        <input class="control" type="datetime-local" name="event_date_raw"
-                               aria-describedby="dateHelper eventMsg">
-                        <span class="helper" id="dateHelper">Оставьте пустым, если точной даты нет.</span>
-                    </label>
+                        <div class="panel">
+                            <div class="date-filter">
+                                <label class="field">
+                                    <span class="field-label">С</span>
+                                    <input class="control" type="date" id="fromDate">
+                                </label>
+                                <label class="field">
+                                    <span class="field-label">По</span>
+                                    <input class="control" type="date" id="toDate">
+                                </label>
+                                <span class="spacer"></span>
+                                <button id="applyFilter" class="btn btn-secondary">Применить</button>
+                            </div>
 
-                    <label class="field">
-                        <span class="field-label">Описание</span>
-                        <textarea class="control" name="description" maxlength="2000" rows="3" placeholder="Кратко о событии"
-                                  aria-describedby="eventMsg"></textarea>
-                    </label>
+                            <div id="feed" class="feed-list" style="margin-top:16px;">
+                                <div class="empty-state" style="border:0;box-shadow:none;background:transparent;">
+                                    <span class="spinner" aria-hidden="true"></span>
+                                    <span class="empty-hint">Загрузка ленты…</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
 
-                    <div class="form-actions">
-                        <button type="submit" class="btn">
-                            Сохранить
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-                        </button>
+                    <section id="resourcesSection" class="section hidden">
+                        <div class="section-head">
+                            <h2 class="section-label"><span class="section-index">04</span> Полезные ресурсы</h2>
+                            <span class="section-rule"></span>
+                            <button id="refreshResources" class="btn btn-icon" title="Обновить" aria-label="Обновить">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                            </button>
+                        </div>
+
+                        <div id="resources" class="grid grid-cards">
+                            <div class="empty-state">
+                                <span class="spinner" aria-hidden="true"></span>
+                                <span class="empty-hint">Загрузка ресурсов…</span>
+                            </div>
+                        </div>
+
+                        <section id="createResourceSection" class="panel hidden" style="margin-top:18px;">
+                            <div class="section-head">
+                                <h2 class="section-label"><span class="section-index">+</span> Добавить ресурс</h2>
+                                <span class="section-rule"></span>
+                                <span class="section-note">POST /api/resources</span>
+                            </div>
+
+                            <form id="resourceForm" class="form" novalidate>
+                                <label class="field">
+                                    <span class="field-label">Название</span>
+                                    <input class="control" type="text" name="title" required maxlength="200" placeholder="Например: Библиотека / Moodle / Стенд"
+                                           aria-describedby="resourceMsg">
+                                </label>
+
+                                <label class="field">
+                                    <span class="field-label">Категория</span>
+                                    <input class="control" type="text" name="category" maxlength="64" placeholder="Например: Материалы"
+                                           aria-describedby="resourceMsg">
+                                </label>
+
+                                <label class="field">
+                                    <span class="field-label">Ссылка (URL)</span>
+                                    <input class="control" type="url" name="url" maxlength="2000" placeholder="https://…"
+                                           aria-describedby="urlHelper resourceMsg">
+                                    <span class="helper" id="urlHelper">Можно оставить пустым, если ресурс — не ссылка.</span>
+                                </label>
+
+                                <label class="field">
+                                    <span class="field-label">Описание</span>
+                                    <textarea class="control" name="description" maxlength="2000" rows="3" placeholder="Коротко: что это и зачем"
+                                              aria-describedby="resourceMsg"></textarea>
+                                </label>
+
+                                <div class="form-actions">
+                                    <button type="submit" class="btn">
+                                        Сохранить
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                                    </button>
+                                </div>
+
+                                <p id="resourceMsg" class="message hidden" role="status"></p>
+                            </form>
+                        </section>
+                    </section>
+
+                    <section id="eventsManageSection" class="panel hidden">
+                        <div class="section-head">
+                            <h2 class="section-label"><span class="section-index">05</span> Добавить событие</h2>
+                            <span class="section-rule"></span>
+                            <span class="section-note">POST /api/events</span>
+                        </div>
+
+                        <form id="eventForm" class="form" novalidate>
+                            <label class="field">
+                                <span class="field-label">Название</span>
+                                <input class="control" type="text" name="title" required maxlength="200" placeholder="Например: День открытых дверей"
+                                       aria-describedby="eventMsg">
+                            </label>
+
+                            <label class="field">
+                                <span class="field-label">Дата и время</span>
+                                <input class="control" type="datetime-local" name="event_date_raw"
+                                       aria-describedby="dateHelper eventMsg">
+                                <span class="helper" id="dateHelper">Оставьте пустым, если точной даты нет.</span>
+                            </label>
+
+                            <label class="field">
+                                <span class="field-label">Описание</span>
+                                <textarea class="control" name="description" maxlength="2000" rows="3" placeholder="Кратко о событии"
+                                          aria-describedby="eventMsg"></textarea>
+                            </label>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn">
+                                    Сохранить
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                                </button>
+                            </div>
+
+                            <p id="eventMsg" class="message hidden" role="status"></p>
+                        </form>
+                    </section>
+
+                    <div id="guestNotice" class="alert hidden" role="note">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        <span>Расписание групп смотрите без входа — оно публичное. Лента ваших дедлайнов, ресурсы курсов и добавление событий откроются после входа.</span>
                     </div>
 
-                    <p id="eventMsg" class="message hidden" role="status"></p>
-                </form>
-            </section>
+                </div>
+            </main>
 
-            <div id="guestNotice" class="alert hidden" role="note">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                <span>Расписание групп смотрите без входа — оно публичное. Лента ваших дедлайнов, ресурсы курсов и добавление событий откроются после входа.</span>
-            </div>
-
+            <footer class="site-footer"></footer>
         </div>
-    </main>
+    </div>
 
-    <footer class="site-footer"></footer>
-
-    <script src="js/config.js?v=20261129"></script>
-    <script src="js/core/api-client.js?v=20261129"></script>
-    <script src="js/core/format.js?v=20261129"></script>
-    <script src="js/core/layout.js?v=20261129"></script>
-    <script src="js/common.js?v=20261129"></script>
-    <script src="js/schedule.js?v=20261129"></script>
+    <script src="js/config.js?v=20261205"></script>
+    <script src="js/core/api-client.js?v=20261205"></script>
+    <script src="js/core/format.js?v=20261205"></script>
+    <script src="js/core/layout.js?v=20261205"></script>
+    <script src="js/common.js?v=20261205"></script>
+    <script src="js/schedule.js?v=20261205"></script>
 </body>
 </html>

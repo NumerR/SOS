@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SOS — Университетская платформа</title>
-    <link rel="stylesheet" href="css/style.css?v=20261129">
-    <script src="js/core/theme.js?v=20261129"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261205">
+    <script src="js/core/theme.js?v=20261205"></script>
 </head>
 <body data-layout="index" data-brand-sub="Student OS · Go · SQLite" data-footer-note="Design · Sage / Olive / Ivory" data-footer-stack="HTML5 · CSS · JS · Go · SQLite">
     <a class="skip-link" href="#main">К основному содержимому</a>
@@ -19,91 +19,160 @@
         <span class="bokeh bokeh--3"></span>
         <span class="bg-aura-veil"></span>
     </div>
-    <header class="site-header"></header>
+    <div class="app-shell">
+        <div class="app-content">
+            <header class="site-header"></header>
 
-    <main class="main" id="main" tabindex="-1">
-        <div class="container stack">
-            <section class="panel hero">
-                <span class="hero-eyebrow">Учебный сервис · 2026</span>
-                <h1 class="greeting-line">Привет, <span class="greeting-name" id="greetingName">друг</span>!</h1>
-                <p class="hero-text">
-                    Всё нужное студенту — <em>в одном месте</em>. Регистрация с&nbsp;безопасным
-                    хэшем пароля, сессии в&nbsp;SQLite, роли, каталог курсов, задания, оценки
-                    и&nbsp;лента дедлайнов. Официальное расписание ТКСУ — рядом.
-                </p>
-                <div class="hero-greeting">
-                    <label class="field-label" for="visitorName">Как вас зовут?</label>
-                    <div class="greeting-row">
-                        <input type="text" id="visitorName" class="control" maxlength="40" autocomplete="given-name" placeholder="Впишите имя" aria-describedby="greetingHint">
-                        <button type="button" id="greetBtn" class="btn">Приветствовать</button>
+            <main class="main" id="main" tabindex="-1">
+                <div class="container">
+                    <div class="page-hero">
+                        <div class="page-hero-text">
+                            <span class="page-eyebrow" id="todayLabel">Учебный сервис · 2026</span>
+                            <h1 class="page-title">Привет, <span class="greeting-name" id="greetingName">друг</span>.</h1>
+                            <p class="page-sub">
+                                Расписание, карта корпусов, курсы и дедлайны — в одном месте.
+                                Войдите, чтобы открыть личный кабинет и свои задания.
+                            </p>
+                        </div>
+                        <div class="page-hero-actions">
+                            <a href="register" class="btn">
+                                Создать аккаунт
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </a>
+                        </div>
                     </div>
-                    <p class="helper greeting-hint" id="greetingHint">Имя появится в приветствии и сохранится в этом браузере.</p>
-                </div>
-                <div class="hero-actions">
-                    <a href="register" class="btn">
-                        Создать аккаунт
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </a>
-                    <a href="schedule" class="btn btn-secondary">Расписание</a>
-                    <a href="login" class="btn btn-secondary">У меня есть аккаунт</a>
-                </div>
-            </section>
 
-            <section class="section">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">01</span> Возможности</h2>
-                    <span class="section-rule"></span>
-                    <span class="section-note">Grid · auto-fill 248</span>
-                </div>
+                    <div class="dash-grid">
+                        <section class="panel dash-main" aria-labelledby="overviewTitle">
+                            <div class="panel-head">
+                                <h2 class="panel-title" id="overviewTitle">Обзор</h2>
+                                <a href="schedule" class="panel-link">Всё расписание</a>
+                            </div>
 
-                <div class="grid grid-cards">
-                    <article class="card">
-                        <div class="card-top">
-                            <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
-                            <span class="chip chip-outline">Auth</span>
+                            <ul class="overview-list">
+                                <li class="overview-row">
+                                    <span class="overview-time">Пн–Сб</span>
+                                    <span class="overview-bar is-blue" aria-hidden="true"></span>
+                                    <span class="overview-info">
+                                        <a href="schedule" class="overview-title">Официальное расписание</a>
+                                        <span class="overview-meta">Пары, аудитории и преподаватели — из источника вуза</span>
+                                    </span>
+                                    <span class="overview-tag is-blue">пары</span>
+                                </li>
+                                <li class="overview-row">
+                                    <span class="overview-time">Кампус</span>
+                                    <span class="overview-bar is-green" aria-hidden="true"></span>
+                                    <span class="overview-info">
+                                        <a href="map" class="overview-title">Карта корпусов</a>
+                                        <span class="overview-meta">Где проходит занятие и что рядом</span>
+                                    </span>
+                                    <span class="overview-tag is-green">места</span>
+                                </li>
+                                <li class="overview-row">
+                                    <span class="overview-time">Лента</span>
+                                    <span class="overview-bar is-amber" aria-hidden="true"></span>
+                                    <span class="overview-info">
+                                        <a href="login" class="overview-title">Дедлайны и задания</a>
+                                        <span class="overview-meta">Появятся после входа в личный кабинет</span>
+                                    </span>
+                                    <span class="overview-tag is-amber">сроки</span>
+                                </li>
+                            </ul>
+                        </section>
+
+                        <aside class="panel dash-side" aria-labelledby="nextTitle">
+                            <div class="panel-head">
+                                <h2 class="panel-title" id="nextTitle">Ближайшее</h2>
+                            </div>
+                            <div class="next-card">
+                                <span class="next-label">Расписание на неделю</span>
+                                <span class="next-value">Открыто без входа</span>
+                                <span class="next-meta">Выберите группу на странице расписания — покажем пары на любой день.</span>
+                                <a href="schedule" class="btn btn-secondary btn-sm">Смотреть расписание</a>
+                            </div>
+
+                            <div class="name-card">
+                                <label class="field-label" for="visitorName">Как вас зовут?</label>
+                                <div class="greeting-row">
+                                    <input type="text" id="visitorName" class="control" maxlength="40" autocomplete="given-name" placeholder="Впишите имя" aria-describedby="greetingHint">
+                                    <button type="button" id="greetBtn" class="btn btn-secondary">ОК</button>
+                                </div>
+                                <p class="helper greeting-hint" id="greetingHint">Имя появится в приветствии и сохранится в этом браузере.</p>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <section class="section dash-section" aria-labelledby="quickTitle">
+                        <div class="section-head">
+                            <h2 class="section-label" id="quickTitle">Быстрые действия</h2>
                         </div>
-                        <h3 class="card-title">Регистрация</h3>
-                        <p class="card-text">Пароль хранится только как bcrypt‑хэш. Дубликаны логина и&nbsp;email отклоняются на&nbsp;уровне БД.</p>
-                    </article>
-
-                    <article class="card">
-                        <div class="card-top">
-                            <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-                            <span class="chip chip-outline">Session</span>
+                        <div class="quick-grid">
+                            <a href="schedule" class="quick-tile is-blue">
+                                <span class="quick-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                </span>
+                                <span class="quick-title">Расписание</span>
+                                <span class="quick-meta">Неделя пар и аудиторий</span>
+                            </a>
+                            <a href="map" class="quick-tile is-green">
+                                <span class="quick-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                </span>
+                                <span class="quick-title">Карта</span>
+                                <span class="quick-meta">Корпуса и события рядом</span>
+                            </a>
+                            <a href="login" class="quick-tile is-amber">
+                                <span class="quick-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
+                                </span>
+                                <span class="quick-title">Войти</span>
+                                <span class="quick-meta">Кабинет, курсы, задания</span>
+                            </a>
+                            <a href="register" class="quick-tile is-purple">
+                                <span class="quick-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                                </span>
+                                <span class="quick-title">Регистрация</span>
+                                <span class="quick-meta">Новый аккаунт студента</span>
+                            </a>
                         </div>
-                        <h3 class="card-title">Вход и выход</h3>
-                        <p class="card-text">Сессия живёт в&nbsp;таблице <code>sessions</code>, токен&nbsp;— в&nbsp;cookie <code>HttpOnly</code>. Выход удаляет запись.</p>
-                    </article>
+                    </section>
 
-                    <article class="card">
-                        <div class="card-top">
-                            <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-                            <span class="chip chip-outline">Courses</span>
+                    <section class="section dash-section" aria-labelledby="newsTitle">
+                        <div class="section-head">
+                            <h2 class="section-label" id="newsTitle">Новости и объявления</h2>
                         </div>
-                        <h3 class="card-title">Курсы, роли, задания</h3>
-                        <p class="card-text">Каталог виден всем авторизованным, создание курсов и&nbsp;заданий — только преподавателям. Право проверяется на&nbsp;сервере.</p>
-                    </article>
-
-                    <article class="card">
-                        <div class="card-top">
-                            <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
-                            <span class="chip chip-outline">Schedule</span>
+                        <div class="news-grid">
+                            <article class="card">
+                                <div class="card-top">
+                                    <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                                    <span class="chip chip-outline">Расписание</span>
+                                </div>
+                                <h3 class="card-title">Официальные пары ТКСУ</h3>
+                                <p class="card-text">Расписание импортируется из источника вуза и доступно без входа — выберите свою группу.</p>
+                            </article>
+                            <article class="card">
+                                <div class="card-top">
+                                    <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                                    <span class="chip chip-outline">Курсы</span>
+                                </div>
+                                <h3 class="card-title">Курсы и задания</h3>
+                                <p class="card-text">После входа в кабинете появятся ваши курсы, задания с дедлайнами и оценки.</p>
+                            </article>
                         </div>
-                        <h3 class="card-title">Расписание и дедлайны</h3>
-                        <p class="card-text">Официальное расписание ТКСУ встроено, а&nbsp;лента дедлайнов собирается из&nbsp;ваших курсов — видно, что сдавать на&nbsp;неделе.</p>
-                    </article>
+                    </section>
                 </div>
-            </section>
+            </main>
+
+            <footer class="site-footer"></footer>
         </div>
-    </main>
+    </div>
 
-    <footer class="site-footer"></footer>
-
-    <script src="js/config.js?v=20261129"></script>
-    <script src="js/core/api-client.js?v=20261129"></script>
-    <script src="js/core/format.js?v=20261129"></script>
-    <script src="js/core/layout.js?v=20261129"></script>
-    <script src="js/common.js?v=20261129"></script>
-    <script src="js/index.js?v=20261129"></script>
+    <script src="js/config.js?v=20261205"></script>
+    <script src="js/core/api-client.js?v=20261205"></script>
+    <script src="js/core/format.js?v=20261205"></script>
+    <script src="js/core/layout.js?v=20261205"></script>
+    <script src="js/common.js?v=20261205"></script>
+    <script src="js/index.js?v=20261205"></script>
 </body>
 </html>

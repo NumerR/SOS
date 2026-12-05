@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Администрирование · SOS</title>
-    <link rel="stylesheet" href="css/style.css?v=20261129">
-    <script src="js/core/theme.js?v=20261129"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261205">
+    <script src="js/core/theme.js?v=20261205"></script>
 </head>
 <body data-layout="admin" data-brand-sub="Администрирование" data-footer-note="authz · только администратор">
     <a class="skip-link" href="#main">К основному содержимому</a>
@@ -19,97 +19,101 @@
         <span class="bokeh bokeh--3"></span>
         <span class="bg-aura-veil"></span>
     </div>
-    <header class="site-header"></header>
+    <div class="app-shell">
+        <div class="app-content">
+            <header class="site-header"></header>
 
-    <main class="main" id="main" tabindex="-1">
-        <div class="container stack">
-            <h1 class="page-title">Администрирование</h1>
-            <section class="section">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">01</span> Пользователи</h2>
-                    <span class="section-rule"></span>
-                    <button id="refreshBtn" class="btn btn-icon" title="Обновить список" aria-label="Обновить список">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-                    </button>
+            <main class="main" id="main" tabindex="-1">
+                <div class="container stack">
+                    <h1 class="page-title">Администрирование</h1>
+                    <section class="section">
+                        <div class="section-head">
+                            <h2 class="section-label"><span class="section-index">01</span> Пользователи</h2>
+                            <span class="section-rule"></span>
+                            <button id="refreshBtn" class="btn btn-icon" title="Обновить список" aria-label="Обновить список">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="panel" style="padding:0; overflow:hidden;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Логин</th>
+                                        <th scope="col">Email</th>
+                                        <th scope="col">Имя</th>
+                                        <th scope="col">Роль</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersBody">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state" style="border:0; box-shadow:none; background:transparent;">
+                                                <span class="spinner" aria-hidden="true"></span>
+                                                <span class="empty-hint">Загрузка пользователей…</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="section-note">Роль выдаётся только здесь: публичная регистрация создаёт студентов.
+                            После смены роли входные сессии пользователя отзываются.</p>
+                        <p id="adminMsg" class="message hidden" role="status"></p>
+                    </section>
+
+                    <section class="section">
+                        <div class="section-head">
+                            <h2 class="section-label"><span class="section-index">02</span> Журнал действий</h2>
+                            <span class="section-rule"></span>
+                            <button id="refreshAuditBtn" class="btn btn-icon" title="Обновить журнал" aria-label="Обновить журнал">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="panel" style="padding:0; overflow:hidden;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Когда</th>
+                                        <th scope="col">Кто</th>
+                                        <th scope="col">Действие</th>
+                                        <th scope="col">Объект</th>
+                                        <th scope="col">Итог</th>
+                                        <th scope="col">IP</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditBody">
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="empty-state" style="border:0; box-shadow:none; background:transparent;">
+                                                <span class="spinner" aria-hidden="true"></span>
+                                                <span class="empty-hint">Загрузка журнала…</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="section-note">Видно последние 50 событий: вход и выход, смена пароля и роли, регистрация,
+                            оценка работы. Неудачные попытки — тоже события. Паролей, токенов и сессий в журнале нет.</p>
+                        <p id="auditMore" class="section-note hidden">Показаны 50 самых свежих записей — возможно, есть и более старые.</p>
+                    </section>
                 </div>
+            </main>
 
-                <div class="panel" style="padding:0; overflow:hidden;">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th scope="col">ID</th>
-                                <th scope="col">Логин</th>
-                                <th scope="col">Email</th>
-                                <th scope="col">Имя</th>
-                                <th scope="col">Роль</th>
-                            </tr>
-                        </thead>
-                        <tbody id="usersBody">
-                            <tr>
-                                <td colspan="5">
-                                    <div class="empty-state" style="border:0; box-shadow:none; background:transparent;">
-                                        <span class="spinner" aria-hidden="true"></span>
-                                        <span class="empty-hint">Загрузка пользователей…</span>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <p class="section-note">Роль выдаётся только здесь: публичная регистрация создаёт студентов.
-                    После смены роли входные сессии пользователя отзываются.</p>
-                <p id="adminMsg" class="message hidden" role="status"></p>
-            </section>
-
-            <section class="section">
-                <div class="section-head">
-                    <h2 class="section-label"><span class="section-index">02</span> Журнал действий</h2>
-                    <span class="section-rule"></span>
-                    <button id="refreshAuditBtn" class="btn btn-icon" title="Обновить журнал" aria-label="Обновить журнал">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-                    </button>
-                </div>
-
-                <div class="panel" style="padding:0; overflow:hidden;">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Когда</th>
-                                <th scope="col">Кто</th>
-                                <th scope="col">Действие</th>
-                                <th scope="col">Объект</th>
-                                <th scope="col">Итог</th>
-                                <th scope="col">IP</th>
-                            </tr>
-                        </thead>
-                        <tbody id="auditBody">
-                            <tr>
-                                <td colspan="6">
-                                    <div class="empty-state" style="border:0; box-shadow:none; background:transparent;">
-                                        <span class="spinner" aria-hidden="true"></span>
-                                        <span class="empty-hint">Загрузка журнала…</span>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <p class="section-note">Видно последние 50 событий: вход и выход, смена пароля и роли, регистрация,
-                    оценка работы. Неудачные попытки — тоже события. Паролей, токенов и сессий в журнале нет.</p>
-                <p id="auditMore" class="section-note hidden">Показаны 50 самых свежих записей — возможно, есть и более старые.</p>
-            </section>
+            <footer class="site-footer"></footer>
         </div>
-    </main>
+    </div>
 
-    <footer class="site-footer"></footer>
-
-    <script src="js/config.js?v=20261129"></script>
-    <script src="js/core/api-client.js?v=20261129"></script>
-    <script src="js/core/format.js?v=20261129"></script>
-    <script src="js/core/layout.js?v=20261129"></script>
-    <script src="js/common.js?v=20261129"></script>
-    <script src="js/admin.js?v=20261129"></script>
+    <script src="js/config.js?v=20261205"></script>
+    <script src="js/core/api-client.js?v=20261205"></script>
+    <script src="js/core/format.js?v=20261205"></script>
+    <script src="js/core/layout.js?v=20261205"></script>
+    <script src="js/common.js?v=20261205"></script>
+    <script src="js/admin.js?v=20261205"></script>
 </body>
 </html>

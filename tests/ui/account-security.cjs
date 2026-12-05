@@ -154,9 +154,9 @@ async function restoreSeedPassword() {
     check("имя и почта показаны", nameCell.textContent.trim().length > 0 && /@/.test(emailCell.textContent), [nameCell.textContent, emailCell.textContent].join(" · "));
     check("роль подписана по-русски", /студент/i.test(roleCell.textContent), roleCell.textContent.trim());
     check("надпись «Загрузка…» не осталась", !/Загрузка/.test(doc.getElementById("profileIdentity").textContent), doc.getElementById("profileIdentity").textContent.replace(/\s+/g, " ").trim());
-    check("шапка профиля отрисована общим компонентом", Boolean(doc.getElementById("userName")) && doc.querySelector("header .brand") !== null, Boolean(doc.getElementById("userName")) && doc.getElementById("userName").textContent);
+    check("шапка профиля отрисована общим компонентом", Boolean(doc.getElementById("userName")) && doc.querySelector(".site-header .brand") !== null, Boolean(doc.getElementById("userName")) && doc.getElementById("userName").textContent);
     check("имя в шапке совпадает с именем в профиле", doc.getElementById("userName").textContent === nameCell.textContent, [doc.getElementById("userName").textContent, nameCell.textContent].join(" / "));
-    check("ссылки навигации относительные", doc.querySelector('a[href="dashboard"]') !== null && doc.querySelector('a[href="schedule"]') !== null, JSON.stringify([...doc.querySelectorAll(".top-actions a")].map((a) => a.getAttribute("href"))));
+    check("ссылки навигации относительные", doc.querySelector('a[href="dashboard"]') !== null && doc.querySelector('a[href="schedule"]') !== null, JSON.stringify([...doc.querySelectorAll(".header-nav a")].map((a) => a.getAttribute("href"))));
 
     // Ждём, пока фоновый запрос профиля завершится: иначе его ответ попал бы в
     // счётчик между «сделали клиентскую проверку» и «запросов не было».

@@ -468,6 +468,19 @@ document.addEventListener("DOMContentLoaded", async () => {
             + `${GS.escapeHtml(name)}</a>`;
     }
 
+    // Вид пары для цветной полосы и пилюли: лекция — синяя, семинар/практика —
+    // зелёная, лабораторная — янтарная, зачёт/экзамен — фиолетовая, остальное —
+    // нейтральное. Цвета берутся из уже проверенных пар --nav-*-ink/--nav-*-bg,
+    // второй набор тех же цветов на странице разошёлся бы с контраст-гейтом.
+    function lessonKind(type) {
+        const text = String(type || "").toLowerCase();
+        if (text.includes("лек")) return "lecture";
+        if (text.includes("сем") || text.includes("практ")) return "seminar";
+        if (text.includes("лаб")) return "lab";
+        if (text.includes("экз") || text.includes("зач")) return "exam";
+        return "other";
+    }
+
     function renderLesson(lesson) {
         const parts = [];
         if (lesson.time) parts.push(`<span class="lesson-time">${GS.escapeHtml(lesson.time)}</span>`);
@@ -480,9 +493,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         const start = lessonBoundary(lesson, "start_time", 0);
         const end = start ? lessonBoundary(lesson, "end_time", 1) : 0;
         const status = start ? renderLessonStatus(start, end, Date.now()) : null;
+        const kind = lessonKind(lesson.lesson_type);
 
         return `
-            <div class="lesson${status && status.active ? " is-active" : ""}">
+            <div class="lesson lesson--${kind}${status && status.active ? " is-active" : ""}">
                 <span class="lesson-num">${GS.escapeHtml(lesson.lesson_number || "?")}</span>
                 <div class="lesson-body">
                     <span class="lesson-title">${GS.escapeHtml(lesson.discipline || "Дисциплина не указана")}</span>

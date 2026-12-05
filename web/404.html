@@ -23,7 +23,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title>Страница не найдена · SOS</title>
-    <link rel="stylesheet" href="/css/style.css?v=20261129">
+    <link rel="stylesheet" href="/css/style.css?v=20261205">
 </head>
 <body>
     <a class="skip-link" href="#main">К основному содержимому</a>
@@ -37,46 +37,61 @@
         <span class="bokeh bokeh--3"></span>
         <span class="bg-aura-veil"></span>
     </div>
-    <header class="site-header">
-        <div class="container header-row">
-            <a href="/" class="brand">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                </span>
-                <span class="brand-text">
-                    <span class="brand-title">SOS</span>
-                    <span class="brand-sub">Ошибка 404</span>
-                </span>
-            </a>
-        </div>
-    </header>
-
-    <main class="main" id="main" tabindex="-1">
-        <div class="container stack">
-            <h1 class="page-title">Страница не найдена</h1>
-            <section class="section">
-                <div class="section-head">
-                    <span class="section-label"><span class="section-index">404</span> Ошибка транспорта</span>
-                    <span class="section-rule"></span>
-                    <span class="section-note">HTTP 404</span>
+    <!-- Шапка написана здесь руками: скриптов на странице нет, поэтому
+         статичный вариант без меню-переключателя. На узком экране ссылки
+         ложатся строкой под брендом (класс .app-shell--static в style.css). -->
+    <div class="app-shell app-shell--static">
+        <div class="app-content">
+            <header class="site-header">
+                <div class="header-inner">
+                    <div class="header-bar">
+                        <a href="/" class="brand">
+                            <span class="brand-mark" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            </span>
+                            <span class="brand-text">
+                                <span class="brand-title">SOS</span>
+                                <span class="brand-sub">Ошибка 404</span>
+                            </span>
+                        </a>
+                        <nav class="header-nav" aria-label="Навигация страницы">
+                            <a href="/" class="header-link"><span>На главную</span></a>
+                            <a href="/schedule" class="header-link"><span>Расписание</span></a>
+                            <a href="/login" class="header-link"><span>Войти</span></a>
+                        </nav>
+                        <div class="header-tools"></div>
+                    </div>
                 </div>
+            </header>
 
-                <div class="panel stack">
-                    <h2>Такой страницы на сервере нет</h2>
-                    <p>
-                        Адрес мог остаться от старой ссылки или от набора букв в
-                        строке пути. Данные никуда не делись: курсы, задания и
-                        расписание доступны по ссылкам ниже.
-                    </p>
+            <main class="main" id="main" tabindex="-1">
+                <div class="container stack">
+                    <h1 class="page-title">Страница не найдена</h1>
+                    <section class="section">
+                        <div class="section-head">
+                            <span class="section-label"><span class="section-index">404</span> Ошибка транспорта</span>
+                            <span class="section-rule"></span>
+                            <span class="section-note">HTTP 404</span>
+                        </div>
 
-                    <p>
-                        <a href="/" class="btn">На главную</a>
-                        <a href="/schedule" class="btn btn-secondary">Расписание</a>
-                        <a href="/login" class="btn btn-secondary">Войти</a>
-                    </p>
+                        <div class="panel stack">
+                            <h2>Такой страницы на сервере нет</h2>
+                            <p>
+                                Адрес мог остаться от старой ссылки или от набора букв в
+                                строке пути. Данные никуда не делись: курсы, задания и
+                                расписание доступны по ссылкам ниже.
+                            </p>
+
+                            <p>
+                                <a href="/" class="btn">На главную</a>
+                                <a href="/schedule" class="btn btn-secondary">Расписание</a>
+                                <a href="/login" class="btn btn-secondary">Войти</a>
+                            </p>
+                        </div>
+                    </section>
                 </div>
-            </section>
+            </main>
         </div>
-    </main>
+    </div>
 </body>
 </html>

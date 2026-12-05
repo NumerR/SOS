@@ -195,9 +195,9 @@ async function settled(page, limit = 160) {
     check("layout.js раньше common.js и profile.js", scriptSrcs.indexOf("js/core/layout.js") < scriptSrcs.indexOf("js/common.js")
         && scriptSrcs.indexOf("js/common.js") < scriptSrcs.indexOf("js/profile.js"), JSON.stringify(scriptSrcs));
     check("account.js подключён на странице профиля", scriptSrcs.includes("js/account.js"), JSON.stringify(scriptSrcs));
-    check("ссылки навигации относительные", [...panel.doc.querySelectorAll(".top-actions a")].every((a) => !a.getAttribute("href").startsWith("/")),
-    JSON.stringify([...panel.doc.querySelectorAll(".top-actions a")].map((a) => a.getAttribute("href"))));
-    check("в шапке есть ссылка на кабинет", Boolean(panel.doc.querySelector('.top-actions a[href="dashboard"]')));
+    check("ссылки навигации относительные", [...panel.doc.querySelectorAll(".header-nav a")].every((a) => !a.getAttribute("href").startsWith("/")),
+    JSON.stringify([...panel.doc.querySelectorAll(".header-nav a")].map((a) => a.getAttribute("href"))));
+    check("в шапке есть ссылка на кабинет", Boolean(panel.doc.querySelector('.header-nav a[href="dashboard"]')));
     check("подвал отрисован атрибутом страницы", /Account · sessions · password/.test(panel.doc.querySelector(".footer-meta").textContent), panel.doc.querySelector(".footer-meta").textContent);
 
     check("обработчики не падали с необработанным исключением", rejections.length === 0, rejections.join(" | "));

@@ -145,8 +145,8 @@ async function collapseChecks() {
         check(`${page}: 16px поверх расправленной не складывает`, (await roll(env, 16), stuck(env)) === false, `stuck=${stuck(env)}`);
         check(`${page}: 60px снова складывает`, (await roll(env, 60), stuck(env)) === true, `stuck=${stuck(env)}`);
 
-        // Сложенное состояние не имеет права ничего прятать: в шапке тот же
-        // набор ссылок и кнопок, тот же порядок, те же aria-метки.
+        // Сложенное состояние не имеет права ничего прятать: в полосе тот же
+        // набор кнопок, тот же порядок, те же aria-метки.
         const after = controls(header);
         const lost = before.filter((c) => !after.includes(c));
         check(`${page}: сложенная полоса держит все контролы`, after.length === before.length && !lost.length,
@@ -155,11 +155,12 @@ async function collapseChecks() {
             !after.some((c) => /\bhidden\b/.test(c) && !before.includes(c)),
             after.filter((c) => /\bhidden\b/.test(c)).join(", "));
 
-        // Обёртка-<nav> с aria-label обязана пережить переход в компактное
-        // состояние: ориентир не должен исчезать на середине страницы.
+        // Ориентир «Навигация» живёт внутри шапки: складывание меняет только
+        // геометрию полосы, а сам landmark и ссылки в нём остаются на месте.
+        const headerNav = header.querySelectorAll('nav[aria-label="Навигация страницы"]');
         check(`${page}: ориентир «Навигация» не зависит от прокрутки`,
-            header.querySelectorAll('nav[aria-label="Навигация страницы"]').length === 1,
-            `${header.querySelectorAll("nav").length} nav`);
+            headerNav.length === 1 && headerNav[0].querySelectorAll("a").length > 0,
+            `в шапке nav: ${headerNav.length}`);
 
         // Раскладки в jsdom нет: offsetHeight = 0, и высота в переменную не
         // пишется — fallback из style.css остаётся единственным (то, что он

@@ -146,14 +146,17 @@ for (const page of PAGES) {
 
 // ---------- 2. ориентир «Навигация» рисует core/layout.js ----------
 
-// Классы обёрток различаются (nav.nav у гостевых страниц, nav.top-actions у
-// рабочих), тег с T0.5 один — <nav>. Именно он раньше был <div>, и на
-// «Кабинете», «Расписании», «Профиле» и в админке ориентира не было вовсе.
+// Тег с T0.5 один — <nav>; в верхней шапке-«острове» он живёт внутри
+// header.site-header. Ориентир «Навигация» на рабочих страницах появился
+// именно тогда, когда безымянный <div> с ссылками стал <nav>.
 const LAYOUT_PAGES = ["index", "login", "register", "schedule", "dashboard", "profile", "admin"];
 
 for (const layout of LAYOUT_PAGES) {
     const { doc } = track(`${layout}.html`);
-    const nav = doc.querySelector("header nav");
+    const bar = doc.querySelector("header.site-header");
+    check(`${layout}: шапка на месте`, Boolean(bar),
+        bar ? bar.className : "шапки нет");
+    const nav = doc.querySelector("header.site-header nav");
     check(`${layout}: шапка содержит <nav>`, Boolean(nav), nav ? `${nav.tagName.toLowerCase()}.${nav.className}` : "нет nav");
     check(`${layout}: у <nav> есть доступное имя`, Boolean(nav) && nav.hasAttribute("aria-label"),
         nav ? JSON.stringify(nav.getAttribute("aria-label") || "") : "");
@@ -162,8 +165,9 @@ for (const layout of LAYOUT_PAGES) {
     check(`${layout}: ссылки навигации внутри <nav>, а не снаружи`,
         links.length > 0 && links.every((a) => a.closest("nav") === nav), `ссылок ${links.length}`);
 
-    // Переключатель темы — отдельная кнопка рядом с <nav>, а не пункт меню:
-    // внутри landmark'а «Навигация» действие читалось бы как ещё одна ссылка.
+    // Переключатель темы — отдельная кнопка в инструментах шапки, а не пункт
+    // меню: внутри landmark'а «Навигация» действие читалось бы как ещё одна
+    // ссылка.
     const toggle = doc.getElementById("themeToggle");
     check(`${layout}: переключатель темы в шапке, вне <nav>`,
         Boolean(toggle) && Boolean(toggle.closest(".header-tools")) && !toggle.closest("nav"),
@@ -183,12 +187,14 @@ for (const layout of LAYOUT_PAGES) {
     }
 }
 
-// 404 собирается без layout.js: шапка там статическая и ориентира «Навигация» в
-// ней нет — проверяем, что отсутствие landmark'а не маскирует пустой <nav>.
+// 404 собирается без layout.js: шапка там статическая и нарисована руками.
+// Проверяем, что в ней есть ссылки — иначе на странице ошибки человек останется
+// без пути назад.
 {
     const { doc } = track("404.html", []);
-    check("404: нет пустого <nav> (шапка статическая)", doc.querySelectorAll("header nav").length === 0,
-        `nav найдено ${doc.querySelectorAll("header nav").length}`);
+    check("404: в статичной шапке <nav> с ссылками, а не пустой",
+        doc.querySelectorAll("header.site-header nav a").length >= 3,
+        `ссылок ${doc.querySelectorAll("header.site-header nav a").length}`);
     check("404: есть ссылки, по которым можно уйти со страницы",
         doc.querySelectorAll("main a").length >= 3,
         Array.from(doc.querySelectorAll("main a")).map((a) => a.getAttribute("href")).join(" "));
@@ -321,9 +327,9 @@ function active(doc) {
 
 {
     const { window, doc } = track("dashboard.html");
-    const before = doc.querySelectorAll("header nav").length;
+    const before = doc.querySelectorAll("header.site-header nav").length;
     window.eval("GS.layout.render()");
-    const after = doc.querySelectorAll("header nav").length;
+    const after = doc.querySelectorAll("header.site-header nav").length;
     check("layout: повторный render не удваивает навигацию", before === 1 && after === 1, `${before} → ${after}`);
 }
 

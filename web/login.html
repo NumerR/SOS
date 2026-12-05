@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вход · SOS</title>
-    <link rel="stylesheet" href="css/style.css?v=20261129">
-    <script src="js/core/theme.js?v=20261129"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261205">
+    <script src="js/core/theme.js?v=20261205"></script>
 </head>
 <body data-layout="login" data-brand-sub="Вход в систему">
     <a class="skip-link" href="#main">К основному содержимому</a>
@@ -19,51 +19,55 @@
         <span class="bokeh bokeh--3"></span>
         <span class="bg-aura-veil"></span>
     </div>
-    <header class="site-header"></header>
+    <div class="app-shell">
+        <div class="app-content">
+            <header class="site-header"></header>
 
-    <main class="main auth-wrap" id="main" tabindex="-1">
-        <section class="panel auth-card">
-            <div class="auth-head">
-                <span class="section-index">01</span>
-                <h1 class="auth-title">С возвращением</h1>
-            </div>
-            <p class="auth-sub">Введите логин или email и пароль.</p>
+            <main class="main auth-wrap" id="main" tabindex="-1">
+                <section class="panel auth-card">
+                    <div class="auth-head">
+                        <span class="section-index">01</span>
+                        <h1 class="auth-title">С возвращением</h1>
+                    </div>
+                    <p class="auth-sub">Введите логин или email и пароль.</p>
 
-            <form id="authForm" class="form" data-endpoint="/api/auth/login" novalidate>
-                <label class="field">
-                    <span class="field-label">Логин или email</span>
-                    <input class="control" type="text" name="identifier" required
-                           autocomplete="username" placeholder="student или student@example.com"
-                           aria-describedby="identifierHelper message">
-                    <span class="helper" id="identifierHelper">Регистр не важен.</span>
-                </label>
+                    <form id="authForm" class="form" data-endpoint="/api/auth/login" novalidate>
+                        <label class="field">
+                            <span class="field-label">Логин или email</span>
+                            <input class="control" type="text" name="identifier" required
+                                   autocomplete="username" placeholder="student или student@example.com"
+                                   aria-describedby="identifierHelper message">
+                            <span class="helper" id="identifierHelper">Регистр не важен.</span>
+                        </label>
 
-                <label class="field">
-                    <span class="field-label">Пароль</span>
-                    <input class="control" type="password" name="password" required
-                           autocomplete="current-password" placeholder="••••••••"
-                           aria-describedby="message">
-                </label>
+                        <label class="field">
+                            <span class="field-label">Пароль</span>
+                            <input class="control" type="password" name="password" required
+                                   autocomplete="current-password" placeholder="••••••••"
+                                   aria-describedby="message">
+                        </label>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn">
-                        Войти
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
-                    </button>
-                </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn">
+                                Войти
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>
+                            </button>
+                        </div>
 
-                <p id="message" class="message hidden" role="status"></p>
-            </form>
+                        <p id="message" class="message hidden" role="status"></p>
+                    </form>
 
-            <p class="form-foot">Нет аккаунта? <a href="register">Зарегистрироваться</a></p>
-        </section>
-    </main>
+                    <p class="form-foot">Нет аккаунта? <a href="register">Зарегистрироваться</a></p>
+                </section>
+            </main>
+        </div>
+    </div>
 
-    <script src="js/config.js?v=20261129"></script>
-    <script src="js/core/api-client.js?v=20261129"></script>
-    <script src="js/core/format.js?v=20261129"></script>
-    <script src="js/core/layout.js?v=20261129"></script>
-    <script src="js/common.js?v=20261129"></script>
-    <script src="js/auth.js?v=20261129"></script>
+    <script src="js/config.js?v=20261205"></script>
+    <script src="js/core/api-client.js?v=20261205"></script>
+    <script src="js/core/format.js?v=20261205"></script>
+    <script src="js/core/layout.js?v=20261205"></script>
+    <script src="js/common.js?v=20261205"></script>
+    <script src="js/auth.js?v=20261205"></script>
 </body>
 </html>

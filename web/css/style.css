@@ -1,453 +1,738 @@
 /* =========================================================
    SOS — STUDENT OS · DESIGN SYSTEM
-   graphite/ivory UI + sage–olive aura glass
+   light kanban UI (ProgressHub-like)
+   ---------------------------------------------------------
+   Плоский светлый холст, белые карточки с тонкой рамкой,
+   цветные пилюли-статусы, чёрная primary-кнопка, зелёный
+   баннер, левая панель с цветными значками пунктов.
+   Контраст всех пар посчитан и стоит в
+   scripts/check-frontend.mjs — правка цвета в :root
+   проходит проверку, а не просто меняет картинку.
    ========================================================= */
 
 :root {
   color-scheme: light;
 
-  /* Графит и слоновая кость: палитра нейтральная, без цветового подтона. Под
-     стеклом (ADR-0047) любой оттенок просвечивает сквозь плашку, и холодная
-     бумага читалась грязью, а тёплая — пятном. Светлота тонов подобрана так,
-     чтобы измеренные пары остались в прежних пределах: --ink 16.30:1 на
-     parchment, --muted 6.08:1, --line-strong 4.64:1 при пороге 3:1. Тени под
-     этим же сдвигом: коричневый ушёл в нейтральный чёрный, блик — в чистый
-     белый. Имена токенов прежние («parchment») — переименование разнесло бы
-     правку по всем стражам и документации, а цвет меняет значение, а не имя. */
-  --parchment:      #F4F4F4;
-  --parchment-deep: #E9E9E9;
+  /* Холст и поверхности. Светлая «воздушная» логика: голубовато-серый
+     холст отделяет белые карточки без тяжёлых теней, границу держит
+     тонкая рамка. */
+  --parchment:      #F6F8FC;
+  --parchment-deep: #EDF2F9;
   --surface:        #FFFFFF;
-  --ink:            #171717;
-  --ink-soft:       #3F3F3F;
-  /* --muted несёт не декор, а текст (подсказки форм, меты карточек, «Обновлено …»,
-     подписи столбцов), поэтому порог у него общий 4.5:1. На графите #5C5C5C
-     даёт 6.08:1 на parchment, 6.69:1 на surface и 5.51:1 на parchment-deep.
-     Пара стоит в scripts/check-frontend.mjs и пересчитывается в обеих темах. */
-  --muted:          #5C5C5C;
-  /* --building-ink — имя корпуса рядом с аудиторией в расписании (ADR-0045).
-     Роль у него второстепенная: человека в первой строке интересуют время,
-     предмет и аудитория, а «Главный корпус» — уточнение. Поэтому цвет тише
-     меты, но всё ещё AA: 7.45:1 на parchment и 8.19:1 на surface (у --muted
-     6.08 / 6.69). Пара измерена в scripts/check-frontend.mjs. */
-  --building-ink:   #4F4F4F;
-  /* --map-focus / --map-focus-case — обводка выбранной точки карты (ADR-0045).
-     На самой карте контраст не посчитать: под точкой лежат тайлы оператора, и
-     их цвет нам неизвестен. Измеряется то, что зависит от нас: обводка обязана
-     отличаться от заливки той точки, которую она обводит, — 4.23:1 у слоя пар и
-     15.96:1 у слоя событий при пороге 3:1 (1.4.11), и от своей тёмной окантовки
-     (15.96:1), которая отделяет обводку от светлой подложки карт. Значения
-     прописаны числом, а не через var(): map.js читает токен как цвет и var()
-     не разберёт. */
+
+  /* Чернила: почти чёрный сланцевый текст и два уровня вторичного. */
+  --ink:        #0F172A;
+  --ink-soft:   #3F4A5C;
+  --muted:      #5B6577;
+  --building-ink: #4A5568;
+
+  /* Границы. --line-strong держит 3:1 (порог 1.4.11 для границы
+     поля ввода) на всех светлых подложках. */
+  --line:        #E2E8F1;
+  --line-strong: #7D8AA0;
+
+  /* Акцент — синий (ссылки, активный пункт навигации, дни недели).
+     --ring того же цвета: кольцо фокуса обязано держать 3:1. */
+  --accent: #1D4ED8;
+  --ring:   #1D4ED8;
+
+  /* Primary-кнопка — синяя заливка, белая подпись. */
+  --teal:        #2563EB;
+  --teal-hover:  #1D4ED8;
+  --teal-press:  #1E40AF;
+  --teal-tint:   #E8F0FE;
+  --teal-ink:    #1E3A8A;
+
+  /* Опасность и успех. */
+  --danger:          #B42318;
+  --danger-tint:     #FDECEA;
+  --danger-btn:      #B42318;
+  --danger-btn-hover:#912018;
+  --ok:       #157F43;
+  --ok-tint:  #DCFCE7;
+
+  /* Зелёный баннер .alert. */
+  --alert-bg:  #157F43;
+  --alert-fg:  #F5F5F5;
+
+  /* Цветные значки: пастельная подложка + контрастные чернила. */
+  --nav-blue-bg:   #DBEAFE;   --nav-blue-ink:   #1D4ED8;
+  --nav-green-bg:  #DCFCE7;   --nav-green-ink:  #157F43;
+  --nav-amber-bg:  #FEF3C7;   --nav-amber-ink:  #B45309;
+  --nav-purple-bg: #EDE9FE;   --nav-purple-ink: #6D28D9;
+  --nav-red-bg:    #FEE2E2;   --nav-red-ink:    #B91C1C;
+
+  /* Пилюли статусов: ink = текст, bg = подложка, line = рамка. */
+  --pending-ink: #475569;  --pending-bg: #EEF2F7;  --pending-line: #CBD5E1;
+  --active-ink:  #1D4ED8;  --active-bg:  #DBEAFE;  --active-line:  #3B82F6;
+  --done-ink:    #157F43;  --done-bg:    #DCFCE7;  --done-line:    #86EFAC;
+  --fresh-ink:   #157F43;  --fresh-bg:   #DCFCE7;  --fresh-line:   #86EFAC;
+  --none-ink:    #556070;  --none-bg:    #EEF2F7;  --none-line:    #CBD5E1;
+
+  /* Карта. --map-focus и --map-focus-case читает map.js из вычисленных
+     стилей — имена токенов менять нельзя. */
   --map-focus:       #F5F5F5;
   --map-focus-case:  #1A1A1A;
-  --line:           #E2E2E2;
-  /* --line несёт разделители (линия под шапкой, линейка секции) — там он
-     декоративный. Граница поля ввода другим цветом: у контура контрола по WCAG
-     1.4.11 должна быть хотя бы 3:1 с тем, что вокруг, иначе «куда нажимать»
-     видно только по тени. #6E6E6E даёт 4.64:1 на parchment и 5.10:1 на surface
-     — запас выше порога 3:1. */
-  --line-strong:    #6E6E6E;
 
-  /* Состояния кнопки: подпись #F5F5F5 на этих подложках посчитана и держит AA с
-     запасом — 15.96:1 на базе, 11.59:1 на hover и 19.26:1 на press. Держится
-     проверкой покрытия в scripts/check-frontend.mjs: новый оттенок без расчёта CI
-     краснит, а не тихо меняет картинку. */
-  --teal:        #1A1A1A;
-  --teal-hover:  #333333;
-  --teal-press:  #000000;
-  --teal-tint:   #EDEDED;
-  --teal-ink:    #1F1F1F;
-
-  /* Отказ на палитре нейтральных тонов цветом не выделяется: различать его
-     должна подпись, а не оттенок. Текст на плашке --danger-tint даёт 14.08:1,
-     на фоне страницы — 14.99:1 (порог 4.5:1). */
-  --danger:      #1F1F1F;
-  --danger-tint: #EDEDED;
-  --ok:          #1F1F1F;
-  --ok-tint:     #EDEDED;
-
-  /* --accent — цвет текста-ссылки и подписи секции; --teal остаётся подложкой
-     залитых кнопок. В светлой теме это один и тот же оттенок, в тёмной — разные:
-     в тёмной теме подпись кнопки должна быть светлой, а как текст на тёмном фоне
-     тёмный оттенок не виден. --ring — цвет кольца фокуса: в светлой теме тёмный, в тёмной светлый,
-     иначе кольцо совпадает с подложкой. */
-  --accent:      #1A1A1A;
-  --ring:        #1A1A1A;
-
-  /* --danger-btn отделён от --danger: --danger — текст на светлой подложке
-     отказа, а кнопка красит --danger-btn подписью #F5F5F5. В тёмной теме эти
-     роли требуют разных оттенков (светлый текст на тёмной плашке против
-     светлого текста отказа на тёмной странице). */
-  --danger-btn:       #1A1A1A;
-  --danger-btn-hover: #333333;
-
-  /* Состояния — залитые плашки нейтральных тонов: оттенок больше не кодирует
-     состояние, читается подпись. Каждая пара «подпись + плашка» посчитана и
-     стоит в CONTRAST_PAIRS: 14.33:1 «не начата», 13.21:1 «идёт», 12.49:1
-     «закончена», 14.08:1 «свежее», 13.45:1 «показать нечего» (порог 4,5 для
-     обычного текста). В тёмной теме те же роли — светлая подпись на тёмной
-     плашке (12.60:1 у «свежее» и «показать нечего»).
-     --fresh-* и --none-* — плашки состояния источника расписания; прежний вид они
-     брали от --teal-tint и --danger-tint, а те несут и другие роли (кольцо фокуса,
-     подложка аватара, `.message`), и заливать их под один компонент нельзя. */
-  --pending-ink: #1F1F1F;
-  --pending-bg:  #EFEFEF;
-  --pending-line: #BDBDBD;
-  --active-ink:  #1F1F1F;
-  --active-bg:   #E6E6E6;
-  --active-line: #757575;
-  --done-ink:    #1F1F1F;
-  --done-bg:     #E0E0E0;
-  --done-line:   #8A8A8A;
-  --fresh-ink:   #1F1F1F;
-  --fresh-bg:    #EDEDED;
-  --fresh-line:  #A8A8A8;
-  --none-ink:    #1F1F1F;
-  --none-bg:     #E8E8E8;
-  --none-line:   #909090;
-
-  --sh-dark:   rgba(0, 0, 0, 0.08);
-  --sh-darker: rgba(0, 0, 0, 0.14);
-  --sh-light:  rgba(255, 255, 255, 0.80);
-
-  --e1: 0 2px 5px rgba(0, 0, 0, 0.04), 0 10px 24px -18px var(--sh-darker);
-  --e2: 0 3px 8px rgba(0, 0, 0, 0.05), 0 16px 34px -22px var(--sh-darker);
-  --e3: 0 8px 18px rgba(0, 0, 0, 0.08), 0 22px 44px -24px var(--sh-darker);
-  --inset1: inset 0 0 0 1px var(--sh-light);
-  --inset2: inset 0 2px 5px rgba(0, 0, 0, 0.08);
-
-  --r-xs: 4px;
+  /* Радиусы и тени: крупное скругление, почти нулевая тень. */
+  --r-xs: 6px;
   --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 22px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
   --r-pill: 999px;
 
-  --bw-thin: 1px;
-  --bw-thick: 2px;
+  --e1: 0 1px 2px rgba(15, 23, 42, .06);
+  --e2: 0 10px 24px -14px rgba(15, 23, 42, .22);
+  --e3: 0 24px 48px -28px rgba(15, 23, 42, .35);
+  --inset1: inset 0 0 0 1px var(--line);
+  --inset2: inset 0 1px 2px rgba(15, 23, 42, .06);
 
-  --font: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-
-  --maxw: 1120px;
-
-  /* Стекло: сила размытия, насыщенность подложки (фон под стеклом
-     остаётся цветным, а не серым) и световая кромка по верхнему краю —
-     именно кромка отделяет прозрачную плашку от фона, когда сама
-     подложка почти не видна. */
-  --glass-blur: 26px;
-  --glass-sat: 1.45;
-  --glass-rim: rgba(255, 255, 255, 0.55);
+  --font: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --maxw: 1280px;
 }
 
-/* ---------- тёмная тема ----------
-   Тот же набор имён, другие значения: компоненты не знают, какая тема включена.
-   Пороги считаны для обеих тем (scripts/check-frontend.mjs прогоняет один и тот
-   же список пар дважды): текст 4.5:1, границы и кольца 3:1. Тени в тёмной теме
-   строятся не из «светлого блика», а из чёрной глубины и едва заметного
-   подсвета сверху — иначе светлый блик на тёмном фоне выглядит как грязь. */
+/* Тёмная тема: те же роли, инвертированные значения. */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --parchment:      #121212;
-  --parchment-deep: #0A0A0A;
-  --surface:        #1C1C1C;
-  --ink:            #F2F2F2;
-  --ink-soft:       #C4C4C4;
-  --muted:          #A6A6A6;
-  /* Та же роль, что в светлой теме, и тот же порог: AA с запасом — 8.64:1 на
-     parchment и 7.86:1 на surface (у --muted 7.70 / 7.00). */
-  --building-ink:   #B0B0B0;
-  /* Тот же приём, что в светлой теме: заливки точек тёмные в обеих темах, и
-     обводка отличается от них одинаково — 4.68:1 у слоя пар и 10.43:1 у слоя
-     событий (порог 3:1). Окантовка — самый тёмный тон страницы, 18.16:1. */
-  --map-focus:       #F5F5F5;
-  --map-focus-case:  #0A0A0A;
-  --line:           #303030;
-  --line-strong:    #8A8A8A;
+  --parchment:      #0B1220;
+  --parchment-deep: #070D18;
+  --surface:        #111A2E;
 
-  --teal:        #3A3A3A;
-  --teal-hover:  #4A4A4A;
-  --teal-press:  #2A2A2A;
-  --teal-tint:   #262626;
-  --teal-ink:    #F0F0F0;
+  --ink:        #F1F5F9;
+  --ink-soft:   #CBD5E1;
+  --muted:      #94A3B8;
+  --building-ink: #B6C1D4;
 
-  --accent: #F0F0F0;
-  --ring:   #F0F0F0;
+  --line:        #1E2A40;
+  --line-strong: #64748B;
 
-  --danger:           #F0F0F0;
-  --danger-tint:      #2A2A2A;
-  --danger-btn:       #4A4A4A;
-  --danger-btn-hover: #5A5A5A;
-  --ok:               #F0F0F0;
-  --ok-tint:          #2A2A2A;
+  --accent: #93C5FD;
+  --ring:   #93C5FD;
 
-  --pending-ink:  #F0F0F0;
-  --pending-bg:   #2E2E2E;
-  --pending-line: #6E6E6E;
-  --active-ink:   #F0F0F0;
-  --active-bg:    #2A2A2A;
-  --active-line:  #6E6E6E;
-  --done-ink:     #E6E6E6;
-  --done-bg:      #262626;
-  --done-line:    #555555;
-  /* Те же две роли, что в светлой теме, но привычным для тёмной способом: светлый
-     текст на тёмной плашке (12.60:1 у обеих — пороги посчитаны в CONTRAST_PAIRS). */
-  --fresh-ink:    #F0F0F0;
-  --fresh-bg:     #2A2A2A;
-  --fresh-line:   #6E6E6E;
-  --none-ink:     #F0F0F0;
-  --none-bg:      #2A2A2A;
-  --none-line:    #6E6E6E;
+  --teal:        #2563EB;
+  --teal-hover:  #1D4ED8;
+  --teal-press:  #1E40AF;
+  --teal-tint:   #1E293B;
+  --teal-ink:    #DBEAFE;
 
-  --sh-dark:   rgba(0, 0, 0, 0.55);
-  --sh-darker: rgba(0, 0, 0, 0.72);
-  --sh-light:  rgba(255, 255, 255, 0.06);
+  --danger:          #FCA5A5;
+  --danger-tint:     #3B1219;
+  --danger-btn:      #7F1D1D;
+  --danger-btn-hover:#991B1B;
+  --ok:       #86EFAC;
+  --ok-tint:  #0F2A1A;
 
-  /* В тёмной теме кромка слабее: светлее нечего рисовать, а яркая
-     линия по краю плашки читалась бы как обводка. */
-  --glass-rim: rgba(255, 255, 255, 0.10);
+  --alert-bg:  #14532D;
+  --alert-fg:  #F5F5F5;
+
+  --nav-blue-bg:   #172554;   --nav-blue-ink:   #93C5FD;
+  --nav-green-bg:  #052E16;   --nav-green-ink:  #86EFAC;
+  --nav-amber-bg:  #451A03;   --nav-amber-ink:  #FCD34D;
+  --nav-purple-bg: #2E1065;   --nav-purple-ink: #C4B5FD;
+  --nav-red-bg:    #450A0A;   --nav-red-ink:    #FDA4AF;
+
+  --pending-ink: #CBD5E1;  --pending-bg: #1E293B;  --pending-line: #475569;
+  --active-ink:  #BFDBFE;  --active-bg:  #1E3A8A;  --active-line:  #3B82F6;
+  --done-ink:    #BBF7D0;  --done-bg:    #14532D;  --done-line:    #22C55E;
+  --fresh-ink:   #BBF7D0;  --fresh-bg:   #14532D;  --fresh-line:   #22C55E;
+  --none-ink:    #94A3B8;  --none-bg:    #1E293B;  --none-line:    #475569;
+
+  --map-focus:      #F5F5F5;
+  --map-focus-case: #0A0A0A;
+
+  --e1: 0 1px 2px rgba(0, 0, 0, .4);
+  --e2: 0 10px 24px -14px rgba(0, 0, 0, .6);
+  --e3: 0 24px 48px -28px rgba(0, 0, 0, .8);
+  --inset1: inset 0 0 0 1px var(--line);
+  --inset2: inset 0 1px 2px rgba(0, 0, 0, .35);
 }
 
-/* Смена темы: короткий переход только на время переключения, чтобы картинка не
-   мигала. Класс ставит core/theme.js; постоянный transition на всём дереве
-   задерживал бы каждую перерисовку списков. */
+/* Смена темы: короткое затухание, чтобы переключение не
+   щёлкало. Свойства перечислены явно — глобальный переход
+   на * дорог и ломает sticky. */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
-  transition: background-color .25s ease, color .25s ease,
-              border-color .25s ease, box-shadow .25s ease !important;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease !important;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-/* У <body> нет height: 100% и не будет: sticky-шапка прилипает в пределах
-   собственного контейнера, а блок высотой в экран заканчивается на первом
-   экране — дальше шапка уезжала вверх вместе с ним (замер headless-браузером
-   на /schedule: top=-32px в конце страницы). Роль «заполнить экран, чтобы
-   футер лежал внизу» выполняет min-height: 100vh ниже. */
-html { height: 100%; background: var(--parchment); }
-/* Якорный переход (skip-link ведёт в #main) обязан приземляться под прилиплившую
-   полосу, а не за неё: без этой отдачи первая строка содержимого — заголовок
-   страницы — оказалась бы накрыта шапкой ровно в тот момент, когда клавиатура
-   привела человека к содержимому. Числа = высота разложенной шапки в этом
-   макете (замер headless-браузером, ADR-0039); в сложенном состоянии остаётся
-   запас, накрывания нет ни в одном из двух. --header-h пишет core/layout.js,
-   fallback держит страницу ошибки, где скриптов нет вовсе. */
-html { scroll-padding-block-start: calc(var(--header-h, 96px) + 12px); }
+
+/* Декоративный слой ауры из старого дизайна: разметка остаётся
+   в 9 страницах (не трогаем HTML-контракт), но редизайн его
+   не использует — прячем, чтобы слои не лежали в дереве без
+   стилей. Фон канбана — плоская заливка --parchment. */
+.bg-aura-layer { display: none; }
+
+html {
+  scroll-behavior: smooth;
+  /* Якорный переход не должен уходить под прилипшую шапку:
+     JS пишет фактическую высоту в --header-h, а на странице
+     без скриптов (404) работает запас 96px (ADR-0039). */
+  scroll-padding-block-start: calc(var(--header-h, 96px) + 12px);
+}
 
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.55;
   color: var(--ink);
-  /* Видео живёт в отдельном слое позади содержимого. */
-  background: transparent;
+  background: var(--parchment);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+img { max-width: 100%; display: block; }
+button { font-family: inherit; }
+
+::selection { background: var(--teal-tint); color: var(--ink); }
+
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+/* ---------- Каркас: шапка сверху + контент ---------- */
+
+.app-shell {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-h1, h2, h3, h4, p { margin: 0; }
-a { color: inherit; }
-img { max-width: 100%; display: block; }
-button { font: inherit; }
+.app-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
 
-.container { width: min(var(--maxw), 100% - 36px); margin-inline: auto; }
-
-/* Шапка прилипает к верху и по прокрутке складывается в компактную полосу: до
-   навигации, переключателя тема/свет и выхода надо дотягиваться из любой точки
-   длинного списка, а не мотаться наверх (ADR-0039). Класс is-stuck на <header>
-   ставит core/layout.js — здесь только геометрия и переходы.
-
-   Фон обязателен: без него прилипающая полоса прозрачна, и строки расписания
-   доезжают до самого верха экрана прямо сквозь неё. --parchment — тот же цвет,
-   что у <body>, поэтому до прокрутки шапка не выглядит изменившейся.
-
-   Тень задана и в расправленном состоянии (нулевая прозрачность, тот же список
-   из двух теней): интерполируются только списки одинаковой длины, иначе на
-   границе порога тень появлялась бы щелчком, а не выездом.
-
-   overflow-anchor: none — шапка не участвует в якорении прокрутки. Браузер при
-   изменении высоты содержимого выше точки прокрутки доплачивает разницу к
-   scrollY, а складывание шапки и есть такое изменение: наверху scrollTo(4)
-   превращалось в y=27, порог 24px оказывался пройден, и шапка складывалась
-   сама от собственного складывания. Safari якорения не делает вовсе, поэтому
-   отключение только приводит поведение браузеров к одному. */
+/* ---------- Шапка: sticky-контракт ADR-0039 + «остров» ----------
+   .site-header держит пять обязательных свойств: position/top/
+   background/overflow-anchor/z-index. Сверху это плоская белая
+   полоса с тонкой нижней границей — как на макете. При прокрутке
+   JS ставит .is-stuck, фон полосы становится прозрачным, а
+   внутренняя .header-bar сжимается в компактную пилюлю-остров.
+   Все меняемые свойства перечислены в transition, поэтому на
+   границе порога значение едет, а не перескакивает. */
 .site-header {
   position: sticky;
   top: 0;
+  padding-block: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   overflow-anchor: none;
-  padding-block: 18px;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  box-shadow: 0 10px 18px -14px rgba(0, 0, 0, 0), 0 1px 0 rgba(0, 0, 0, 0);
-  transition: padding-block .3s cubic-bezier(.2,.7,.3,1), box-shadow .3s ease;
-  z-index: 2;
+  transition: padding-block .3s cubic-bezier(.4, 0, .2, 1),
+    background .3s ease, border-bottom-color .3s ease;
+  z-index: 6;
 }
-/* Состояние «сложена»: ряд уходит от 50px к 36px, вертикальные отступы — с 18px
-   до 6px, всего шапка теряет около 32px. Волосатая граница снизу появляется
-   только здесь: в начале страницы шапка стоит на своём месте, и граница рисовала
-   бы разрыв там, где его нет. */
+
 .site-header.is-stuck {
-  padding-block: 6px;
-  box-shadow: 0 10px 18px -14px var(--sh-dark), 0 1px 0 var(--line);
+  padding-block: 9px;
+  background: transparent;
+  border-bottom-color: transparent;
 }
-.header-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-/* Навигация и переключатель темы — одна группа: у шапки два края (марка и
-   действия), а не три, иначе на узком экране кнопка отрывается от ссылок. */
-.header-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; transition: gap .3s ease; }
-.site-header.is-stuck .header-tools { gap: 8px; }
 
-.brand {
-  display: inline-flex; align-items: center; gap: 12px;
-  padding: 10px 16px 10px 12px;
-  border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--surface) 66%, transparent);
-  box-shadow: var(--e1);
+.header-inner {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.header-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  max-width: 100%;
+  min-height: 64px;
+  margin-inline: auto;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transition: max-width .35s cubic-bezier(.4, 0, .2, 1),
+    border-radius .35s cubic-bezier(.4, 0, .2, 1),
+    padding .35s cubic-bezier(.4, 0, .2, 1),
+    gap .35s cubic-bezier(.4, 0, .2, 1),
+    min-height .35s cubic-bezier(.4, 0, .2, 1),
+    background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+.site-header.is-stuck .header-bar {
+  max-width: 880px;
+  min-height: 0;
+  padding: 5px 12px;
+  gap: 14px;
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: var(--r-pill);
+  box-shadow: var(--e2);
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 23px 0 21px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
   text-decoration: none;
-  transition: padding .3s cubic-bezier(.2,.7,.3,1), gap .3s cubic-bezier(.2,.7,.3,1);
+  white-space: nowrap;
+  transition: color .15s ease, border-color .15s ease, padding .35s cubic-bezier(.4, 0, .2, 1);
 }
-/* #F4F4F4 на --teal = 6.57:1 (тот же приём, что у подписи кнопок: литерал, а не
-   белый, и он тоже в списке измеренных пар). */
+
+.header-link:hover { color: var(--ink); text-decoration: none; }
+
+.header-link.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+
+.header-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.header-link svg { flex: none; width: 15px; height: 15px; }
+
+.site-header.is-stuck .header-link { padding: 7px 0 5px; }
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex: none;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.header-user .avatar { flex: none; }
+
+.user-meta { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.user-name { font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.user-role { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+
+.header-logout { color: var(--muted); }
+.header-logout:hover { color: var(--danger); }
+
+.nav-toggle { display: none; }
+
+/* ---------- Логотип ---------- */
+
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+.brand:hover { text-decoration: none; }
+
 .brand-mark {
-  width: 30px; height: 30px; display: grid; place-items: center;
-  border-radius: var(--r-sm); background: var(--teal); color: #F4F4F4;
-  box-shadow: 0 4px 10px rgba(0,0,0,.18);
-  transition: width .3s cubic-bezier(.2,.7,.3,1), height .3s cubic-bezier(.2,.7,.3,1);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+  color: #FFFFFF;
+  flex: none;
+  box-shadow: 0 4px 10px -4px rgba(37, 99, 235, .55);
 }
-.brand-mark svg { width: 18px; height: 18px; }
-.brand-text { display: flex; flex-direction: column; line-height: 1.1; max-height: 40px; overflow: hidden; transition: max-height .3s ease, opacity .2s ease; }
-.brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
-/* Подпись страницы — первая жертва складывания: она единственная в шапке не
-   является контролом, и её высота (13px + отступ) даёт главный выигрыш по
-   вертикали. Уводится через max-height, а не display:none: элемент остаётся в
-   DOM и в доступном имени ссылки, а строка ряда не перестраивается скачком. */
-.brand-sub { font-size: 9.5px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-top: 2px; max-height: 13px; overflow: hidden; transition: max-height .3s ease, margin-top .3s ease, opacity .2s ease; }
+.brand-mark svg { width: 19px; height: 19px; }
 
-/* Геометрия сложенного состояния. Всё, что здесь меняется, перечислено в
-   transition базового правила — «плавно» держится ровно на этом совпадении, и
-   проверка ADR-0039 следит, чтобы ни одно свойство не выпало. */
-.site-header.is-stuck .brand { padding: 5px 12px 5px 8px; gap: 9px; }
-.site-header.is-stuck .brand-mark { width: 26px; height: 26px; }
-.site-header.is-stuck .brand-sub { max-height: 0; margin-top: 0; opacity: 0; }
-/* Кнопки шапки складываются вместе с ней. Их переход повторяет список .btn и
-   дополняет его геометрией: переопределить одним `transition: padding` значило
-   бы оставить кнопки в шапке без волны и без подъёма на hover. */
-.header-tools .btn {
-  transition: transform .16s cubic-bezier(.2,.7,.3,1), box-shadow .2s ease,
-              background .18s ease, color .18s ease, padding .3s ease,
-              gap .3s ease, width .3s ease, height .3s ease, font-size .3s ease;
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-title { font-weight: 800; font-size: 16px; color: var(--ink); letter-spacing: -.01em; }
+.brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+/* Узкий экран: ссылки шапки уезжают в выпадающий список, который
+   открывает кнопка-меню. Высота шапки при этом не прыгает. */
+@media (max-width: 1000px) {
+  .header-nav { gap: 16px; }
+  .header-user .user-meta { display: none; }
 }
-.site-header.is-stuck .header-tools .btn { padding: 8px 14px; gap: 6px; font-size: 12.5px; }
-.site-header.is-stuck .header-tools .btn-icon { width: 34px; height: 34px; }
-.site-header.is-stuck .avatar { width: 34px; height: 34px; font-size: 13px; }
 
-.nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.main { flex: 1; padding-block: 26px 40px; position: relative; z-index: 1; }
+@media (max-width: 900px) {
+  .header-bar { gap: 12px; min-height: 58px; }
+  .nav-toggle { display: inline-flex; }
 
-/* Skip-link: единственный элемент на странице, который нужен только с
-   клавиатуры. Держим его вне вьюпорта, а не display:none — во втором случае
-   скринридер тоже не нашёл бы ссылки. Фокус по Tab возвращает её наверх, и
-   дальше Enter переносит фокус в <main id="main" tabindex="-1">: без tabindex
-   браузер перематывает страницу, но фокус остаётся в шапке. */
-.skip-link {
-  position: absolute; left: 12px; top: -60px; z-index: 20;
-  padding: 10px 16px; border-radius: var(--r-sm);
-  background: var(--teal); color: #F4F4F4;
-  font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
-  text-decoration: none; box-shadow: var(--e2);
+  .header-nav {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--e3);
+    overflow: visible;
+  }
+
+  .header-link { padding: 10px 12px; border-bottom: 0; border-radius: var(--r-md); }
+  .header-link.is-active { background: var(--teal-tint); border-bottom: 0; }
+  .site-header.is-stuck .header-link { padding: 10px 12px; }
+
+  .site-header.nav-open .header-nav { display: flex; }
+
+  .brand-sub { display: none; }
+  .header-user { padding: 0; }
 }
-.skip-link:focus { top: 12px; outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* Заголовок страницы. Раньше его не было вовсе: название читалось только из
-   <title> и из подписи в шапке, а структура документа начиналась с h3 карточки.
-   Размер и вес — как у .auth-title, чтобы страница входа и кабинет звучали
-   одинаково. */
-.page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.015em; }
+@media (max-width: 520px) {
+  .header-inner { padding-inline: 12px; }
+  .header-nav { gap: 12px; }
+}
 
-/* Рамка фокуса вокруг всей области содержимого — не подсказка, а шум: фокус и
-   так оказался там, куда просили перейти. */
+/* ---------- Контент и подвал ---------- */
+
+.main {
+  flex: 1;
+  padding-block: 26px 40px;
+  position: relative;
+  z-index: 1;
+}
+
 .main:focus { outline: none; }
 
-.site-footer { padding-block: 22px 30px; position: relative; z-index: 1; }
-.footer-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  border-top: var(--bw-thin) solid var(--line); padding-top: 16px;
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 20;
+  padding: 10px 16px;
+  background: var(--teal);
+  color: #F4F4F4;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  transition: top .15s ease;
 }
-.footer-meta { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-.swatches { display: flex; gap: 6px; align-items: center; }
-.swatch { width: 16px; height: 16px; border-radius: var(--r-xs); box-shadow: var(--inset1), 0 0 0 1px rgba(0,0,0,.04); }
-.swatch.sage      { background: #AFC3A7; }
-.swatch.olive     { background: #A6A986; }
-.swatch.ivory     { background: #F5F0E6; }
-.swatch.graphite  { background: var(--ink); }
-.swatch.surface   { background: var(--surface); }
+.skip-link:focus { top: 12px; outline: 2px solid var(--ink); }
 
-.section { margin-bottom: 22px; }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
-.section-label { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
-.section-index { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--teal-ink); background: var(--teal-tint); padding: 2px 7px; border-radius: var(--r-xs); }
-.section-rule { flex: 1; height: 1px; background: var(--line); min-width: 30px; }
-.section-note { font-size: 9.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.page-title { font-size: 30px; font-weight: 800; letter-spacing: -.025em; color: var(--ink); line-height: 1.15; }
 
-.panel { background: color-mix(in srgb, var(--surface) 60%, transparent); border-radius: var(--r-xl); box-shadow: var(--e2); padding: 22px; }
+/* ---------- Заголовок страницы и дашборд ---------- */
+
+.page-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.page-hero-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.page-sub { max-width: 62ch; font-size: 14px; line-height: 1.55; color: var(--muted); margin: 0; }
+.page-hero .greeting-name { color: var(--accent); }
+.page-hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.panel-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.panel-link { font-size: 12.5px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.panel-link:hover { text-decoration: underline; }
+
+.overview-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.overview-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.overview-list .overview-row:first-child { border-top: 0; padding-top: 4px; }
+.overview-time { flex: none; width: 54px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.overview-bar { flex: none; width: 4px; height: 36px; border-radius: var(--r-pill); background: var(--line-strong); }
+.overview-bar.is-blue { background: var(--nav-blue-ink); }
+.overview-bar.is-green { background: var(--nav-green-ink); }
+.overview-bar.is-amber { background: var(--nav-amber-ink); }
+.overview-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.overview-title { font-size: 13.5px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.overview-title:hover { color: var(--accent); text-decoration: underline; }
+.overview-meta { font-size: 12px; color: var(--muted); }
+.overview-tag {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.overview-tag.is-blue { background: var(--nav-blue-bg); color: var(--nav-blue-ink); }
+.overview-tag.is-green { background: var(--nav-green-bg); color: var(--nav-green-ink); }
+.overview-tag.is-amber { background: var(--nav-amber-bg); color: var(--nav-amber-ink); }
+
+.dash-side { display: flex; flex-direction: column; gap: 16px; }
+.next-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--teal-tint);
+}
+.next-label { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.next-value { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.next-meta { font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+.next-card .btn { align-self: flex-start; margin-top: 8px; }
+
+.name-card { display: flex; flex-direction: column; gap: 7px; padding-top: 16px; border-top: 1px solid var(--line); }
+.name-card .field-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.greeting-row { display: flex; gap: 8px; align-items: stretch; }
+.greeting-row .control { flex: 1; min-width: 0; }
+.greeting-hint { font-size: 11.5px; }
+
+.dash-section { margin-top: 26px; }
+.quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.quick-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px;
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.quick-tile:hover { transform: translateY(-2px); box-shadow: var(--e2); text-decoration: none; }
+.quick-tile.is-blue { background: var(--nav-blue-bg); color: var(--nav-blue-ink); }
+.quick-tile.is-green { background: var(--nav-green-bg); color: var(--nav-green-ink); }
+.quick-tile.is-amber { background: var(--nav-amber-bg); color: var(--nav-amber-ink); }
+.quick-tile.is-purple { background: var(--nav-purple-bg); color: var(--nav-purple-ink); }
+.quick-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-sm); }
+.quick-icon svg { width: 18px; height: 18px; }
+.quick-title { font-size: 14px; font-weight: 800; }
+.quick-meta { font-size: 12px; }
+
+.news-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+@media (max-width: 900px) {
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .page-title { font-size: 25px; }
+}
+
+.site-footer {
+  padding-block: 18px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  position: relative;
+  z-index: 1;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.footer-meta { font-size: 12px; color: var(--muted); }
+
+.swatches { display: flex; gap: 6px; }
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), 0 0 0 1px rgba(0, 0, 0, .07);
+}
+/* Имена классов держит layout.js (SWATCHES = bronze, graphite,
+   ivory, sand, surface) — цвета должны совпадать с подписью
+   data-footer-note «Design · Bronze / Graphite / Ivory». */
+.swatch.bronze   { background: #B08D57; }
+.swatch.graphite { background: #3F4450; }
+.swatch.ivory    { background: #F3EFE6; }
+.swatch.sand     { background: #DFD3BE; }
+.swatch.surface  { background: var(--surface); }
+
+/* ---------- Секции и панели ---------- */
+
+.section { display: flex; flex-direction: column; gap: 16px; }
+.section + .section { margin-top: 26px; }
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.section-label { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+
+.section-index {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  background: var(--teal-tint);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.section-rule { flex: 1; height: 1px; background: var(--line); min-width: 40px; }
+.section-note { font-size: 12px; color: var(--muted); }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  padding: 22px;
+}
 .panel + .panel { margin-top: 18px; }
-.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+/* ---------- Кнопки: чёрная primary, белая secondary ---------- */
 
 .btn {
-  --btn-bg: var(--teal); --btn-fg: #F5F5F5;
-  appearance: none; border: 0; cursor: pointer;
-  position: relative; overflow: hidden;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 11px 20px; font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
-  color: var(--btn-fg); background: var(--btn-bg); border-radius: var(--r-pill);
-  box-shadow: var(--e1), inset 0 1px 0 rgba(255,255,255,.22);
-  text-decoration: none; user-select: none;
-  transition: transform .16s cubic-bezier(.2,.7,.3,1), box-shadow .2s ease,
-              background .18s ease, color .18s ease;
+  --btn-bg: var(--teal);
+  --btn-fg: #F5F5F5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--e1);
+  transition: background-color .15s ease, transform .1s ease, box-shadow .15s ease;
 }
-.btn svg { width: 16px; height: 16px; transition: transform .2s ease; }
-.btn:hover:not([disabled]) { background: var(--teal-hover); transform: translateY(-1px); box-shadow: var(--e2), inset 0 1px 0 rgba(255,255,255,.22); }
-.btn:hover:not([disabled]) svg { transform: scale(1.08); }
-.btn:active:not([disabled]) { background: var(--teal-press); box-shadow: var(--inset2); transform: translateY(1px) scale(.985); }
-.btn:focus-visible { outline: none; box-shadow: var(--e1), 0 0 0 3px var(--teal-tint), 0 0 0 5px var(--ring); }
+.btn:hover { text-decoration: none; }
+.btn svg { width: 15px; height: 15px; flex: none; }
 
-/* Волна от точки нажатия: тот же жест, что у мобильных кнопок, и единственная
-   анимация, которую видно на залитой кнопке (подъём при hover на ней незаметен).
-   Скорость и масштаб подобраны так, чтобы волна успевала уйти до смены экрана. */
+.btn:hover:not([disabled]) { background: var(--teal-hover); transform: translateY(-1px); }
+.btn:hover:not([disabled]) svg { transform: translateY(-1px); }
+.btn:active:not([disabled]) { background: var(--teal-press); transform: translateY(0); box-shadow: var(--inset2); }
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--e1), 0 0 0 3px var(--teal-tint), 0 0 0 5px var(--ring);
+}
+
 .btn .ripple {
-  position: absolute; border-radius: 50%; pointer-events: none;
-  background: currentColor; opacity: .28;
-  transform: scale(0); animation: ripple .55s ease-out forwards;
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .5);
+  transform: scale(0);
+  animation: ripple .5s ease-out;
+  pointer-events: none;
 }
-@keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
 
-.btn-secondary { --btn-bg: color-mix(in srgb, var(--surface) 66%, transparent); --btn-fg: var(--ink); box-shadow: var(--e1); }
+.btn-secondary {
+  --btn-bg: var(--surface);
+  --btn-fg: var(--ink);
+  border-color: var(--line);
+}
 .btn-secondary:hover:not([disabled]) { background: var(--parchment); }
 .btn-secondary:active:not([disabled]) { box-shadow: var(--inset1); }
 
-/* «Выйти везде» после первого клика становится подтверждениям — цвет предупреждает. */
-.btn-danger { --btn-bg: var(--danger-btn); --btn-fg: #F5F5F5; }
+.btn-danger {
+  --btn-bg: var(--danger-btn);
+  --btn-fg: #F5F5F5;
+}
 .btn-danger:hover { background: var(--danger-btn-hover); }
-.btn-danger:focus-visible { box-shadow: var(--e1), 0 0 0 3px var(--danger-tint), 0 0 0 5px var(--danger); }
+.btn-danger:focus-visible {
+  outline: none;
+  box-shadow: var(--e1), 0 0 0 3px var(--danger-tint), 0 0 0 5px var(--danger);
+}
 
-.btn-icon { width: 40px; height: 40px; padding: 0; border-radius: var(--r-md); --btn-bg: color-mix(in srgb, var(--surface) 66%, transparent); --btn-fg: var(--ink-soft); box-shadow: var(--e1); }
+.btn-icon {
+  --btn-bg: var(--surface);
+  --btn-fg: var(--ink-soft);
+  padding: 8px;
+  border-radius: var(--r-md);
+  border-color: var(--line);
+}
 .btn-icon:hover:not([disabled]) { background: var(--parchment); color: var(--accent); }
-.btn-icon:hover:not([disabled]) svg { transform: rotate(8deg) scale(1.1); }
-.btn-icon:active:not([disabled]) { box-shadow: var(--inset1); }
+.btn-icon:hover:not([disabled]) svg { transform: none; }
+.btn-icon:active:not([disabled]) { box-shadow: var(--inset2); }
 
-/* Тема: солнце/луна — два значка в одной кнопке, видимый выбирает CSS. */
 .theme-toggle .icon-moon { display: none; }
 :root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
 :root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
 
-/* Подпись отключённой кнопки #8A8A8A на --parchment-deep даёт 2.85:1 — ниже AA, но
-   WCAG 1.4.3 освобождает неактивные компоненты, и в этом проекте disabled — это почти
-   всегда отправка: .btn.is-loading ниже прячет текст совсем (color: transparent) и
-   показывает спиннер. Исключение занесено в CONTRAST_EXEMPT проверкой — если цвет
-   поедет, CI об этом спросит. Литерал нейтральный, как и остальная палитра: тёплый
-   #b3aa97 на серой подложке читался как грязное пятно. */
+.btn-outline {
+  --btn-bg: transparent;
+  --btn-fg: var(--teal-ink);
+  border-color: var(--accent);
+}
+.btn-outline:hover:not([disabled]) { background: var(--teal-tint); color: var(--teal-ink); }
+.btn-outline:active:not([disabled]) { box-shadow: inset 0 0 0 1px var(--accent); }
+
 .btn[disabled] { cursor: not-allowed; --btn-bg: var(--parchment-deep); --btn-fg: #8A8A8A; box-shadow: var(--e1); opacity: .85; }
 .btn[disabled]:hover { background: var(--parchment-deep); }
 
@@ -455,366 +740,472 @@ button { font: inherit; }
 .btn.is-loading::after {
   content: ""; position: absolute; inset: 0; margin: auto;
   width: 16px; height: 16px; border-radius: 50%;
-  border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff;
   animation: spin .7s linear infinite;
 }
-.btn-secondary.is-loading::after { border-color: rgba(0,0,0,.18); border-top-color: var(--ink); }
+.btn-secondary.is-loading::after { border-color: rgba(0, 0, 0, .18); border-top-color: var(--ink); }
+/* ---------- Формы ---------- */
 
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Появление списка: короткий подъём снизу. Задержка на элемент задаётся
-   переменной --i (её ставит страница), чтобы карточки входили лесенкой, а не
-   все разом. При prefers-reduced-motion ниже анимации отключаются целиком. */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.form { display: grid; gap: 16px; }
-.field { display: grid; gap: 7px; }
-.field-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
+.form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); letter-spacing: .02em; }
 
 .control {
-  width: 100%; padding: 12px 14px; font: inherit; font-size: 14px;
-  color: var(--ink); background: color-mix(in srgb, var(--surface) 74%, transparent);
-  border: var(--bw-thin) solid var(--line-strong); border-radius: var(--r-md);
-  box-shadow: var(--inset1);
-  transition: box-shadow .15s ease, border-color .15s ease, background .15s ease;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.4;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
-.control::placeholder { color: var(--muted); }
-.control:focus { outline: none; background: var(--surface); border-color: var(--ring); box-shadow: var(--inset1), 0 0 0 3px var(--teal-tint), 0 0 0 4px var(--ring); }
-textarea.control { resize: vertical; min-height: 96px; line-height: 1.5; }
-select.control { appearance: none; cursor: pointer; padding-right: 34px; }
+.control::placeholder { color: var(--muted); opacity: 1; }
+.control:hover { border-color: var(--muted); }
+.control:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px var(--teal-tint), 0 0 0 4px var(--ring);
+}
+textarea.control { min-height: 96px; resize: vertical; }
+select.control { cursor: pointer; }
+.control-small { padding: 7px 10px; font-size: 12.5px; }
 
-/* Узкая версия поля — для построчных контролов в таблицах (роль в админке). */
-.control-small { width: auto; min-width: 150px; padding: 8px 12px; font-size: 13px; }
-.role-control { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.role-control { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .helper { font-size: 11.5px; color: var(--muted); }
 
 .form-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.form-foot { margin-top: 4px; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.form-foot a { color: var(--accent); font-weight: 700; text-decoration: none; }
-.form-foot a:hover { text-decoration: underline; }
 
-/* ---------- radio group (role picker) ---------- */
-.radio-group { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
-.radio-group legend { padding: 0; margin-bottom: 2px; }
+.form-foot { font-size: 12.5px; color: var(--muted); }
+.form-foot a { font-weight: 600; }
+.form-foot a:hover { color: var(--accent); }
+
+.radio-group { display: flex; flex-direction: column; gap: 10px; border: 0; margin: 0; padding: 0; }
+.radio-group legend { font-size: 12px; font-weight: 700; color: var(--ink-soft); padding: 0; margin-bottom: 4px; }
 
 .radio-card {
-  position: relative;
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--parchment) 84%, transparent);
-  box-shadow: var(--inset1);
+  background: var(--parchment);
   cursor: pointer;
-  transition: box-shadow .15s ease, background .15s ease;
+  transition: background-color .15s ease, border-color .15s ease;
 }
-.radio-card input { position: absolute; opacity: 0; width: 0; height: 0; }
+.radio-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
 .radio-dot {
-  flex: none; margin-top: 2px;
-  width: 18px; height: 18px; border-radius: 50%;
+  flex: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
   background: var(--surface);
-  box-shadow: var(--inset1);
-  display: grid; place-items: center;
-  transition: box-shadow .15s ease;
+  transition: border-color .15s ease;
 }
 .radio-dot::after {
-  content: ""; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--accent); transform: scale(0); transition: transform .15s ease;
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform .15s ease;
 }
 .radio-card input:checked ~ .radio-dot::after { transform: scale(1); }
+.radio-card:has(input:checked) { background: var(--surface); border-color: var(--accent); }
+.radio-card input:focus-visible ~ .radio-dot { box-shadow: 0 0 0 3px var(--teal-tint), 0 0 0 5px var(--ring); }
 
-.radio-card:has(input:checked) {
-  background: var(--surface);
-  box-shadow: var(--e1), inset 0 0 0 1.5px var(--teal);
-}
-/* Кольцо фокуса у радиокнопки: сам input невидим (width:0, opacity:0), и всё
-   «куда попал Tab» рисует эта тень. До ADR-0020 здесь был только --teal-tint:
-   живой замер (scripts/check-focus.mjs, /register, кадр элемента ±18px) дал 211
-   изменившихся пикселей из 8464 и НОЛЬ из них с контрастом хотя бы 3:1 —
-   максимум 1.33:1, потому что подложка вокруг --surface (1.10:1 к tint), а на
-   фоне страницы было бы 1.03:1. То есть фокус существовал, но не виделся.
-   Кольцо то же, что у кнопки: светлая подложка плюс внешний --teal
-   (17.40:1 к surface, 14.34:1 к parchment-deep — худшая из подложек проекта);
-   после правки тот же кадр даёт 148 пикселей ≥3:1. Выбор цвета держит группа 9
-   scripts/check-frontend.mjs: он считает кольцо против каждой из трёх подложек. */
-.radio-card input:focus-visible ~ .radio-dot {
-  box-shadow: var(--inset1), 0 0 0 3px var(--teal-tint), 0 0 0 5px var(--ring);
-}
-
-.radio-body { display: flex; flex-direction: column; gap: 2px; }
-.radio-title { font-size: 14px; font-weight: 700; }
+.radio-body { display: flex; flex-direction: column; gap: 3px; }
+.radio-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
 .radio-desc { font-size: 12px; color: var(--muted); }
 
-.hero { padding: 34px 32px; background: color-mix(in srgb, var(--surface) 62%, transparent); }
-.hero-eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-.hero-eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); border-radius: 2px; }
-.hero-title { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.06; font-weight: 800; letter-spacing: -0.025em; max-width: 16ch; }
-.hero-title em { font-style: normal; color: var(--accent); }
-.hero-text { margin-top: 14px; max-width: 56ch; color: var(--ink-soft); font-size: 15px; }
-.hero-actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+/* ---------- Hero: зелёный баннер-приветствие ---------- */
 
-.grid { display: grid; gap: 16px; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 30px;
+  border: 1px solid #BFE3CD;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(120% 150% at 88% -30%, rgba(21, 127, 67, .16) 0%, rgba(21, 127, 67, 0) 55%),
+    linear-gradient(120deg, #E9F7EF 0%, #DCF3E6 45%, #CDEEDC 100%);
+}
+:root[data-theme="dark"] .hero {
+  border-color: #1F3A2C;
+  background:
+    radial-gradient(120% 150% at 88% -30%, rgba(156, 199, 169, .14) 0%, rgba(156, 199, 169, 0) 55%),
+    linear-gradient(120deg, #12211A 0%, #14281F 50%, #16301F 100%);
+}
+
+.hero-eyebrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+.hero-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.hero-title { font-size: 27px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+.hero-title em { font-style: normal; color: var(--accent); }
+
+.hero-text { margin-top: 10px; max-width: 56ch; color: var(--ink-soft); }
+
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+/* ---------- Сетки и карточки ---------- */
+
+.grid { display: grid; gap: 14px; }
 .grid-cards { grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); }
 
-.card { background: color-mix(in srgb, var(--surface) 60%, transparent); border: var(--bw-thin) solid var(--line); border-radius: var(--r-lg); box-shadow: var(--e1); padding: 18px; display: flex; flex-direction: column; gap: 10px; transition: box-shadow .18s ease, transform .12s ease; animation: rise .32s ease both; }
-.card:hover { box-shadow: var(--e3); transform: translateY(-3px); }
-.card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.card-icon { width: 38px; height: 38px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--teal-tint); color: var(--teal-ink); box-shadow: var(--inset1); }
-.card-icon svg { width: 20px; height: 20px; }
-.card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
-.card-text { color: var(--ink-soft); font-size: 13.5px; }
-.card-meta { margin-top: auto; padding-top: 6px; font-size: 11px; letter-spacing: 0.04em; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
-.dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--line); display: inline-block; }
-.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
-.card-actions .btn { padding: 8px 14px; font-size: 12px; }
-
-/* Подписи на залитой кнопке: #F3F3F3 у чипа — 15.68:1, #F1F1F1 у баннера —
-   15.41:1, #F5F5F5 у кнопки — 15.96:1 в светлой теме (в тёмной те же литералы
-   на других подложках дают 10.25 / 10.07 / 10.43). Три разных литерала вместо
-   одного токена; все три
-   стоят в списке измеренных пар, поэтому правка любого замечается CI. */
-.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: var(--r-pill); background: var(--teal); color: #F3F3F3; box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
-.chip-outline { background: transparent; color: var(--teal-ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.chip-muted { background: var(--parchment-deep); color: var(--ink-soft); box-shadow: var(--inset1); }
-
-.user-box { display: flex; align-items: center; gap: 12px; }
-.avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: var(--teal-ink); background: var(--teal-tint); box-shadow: var(--e1), inset 0 0 0 2px rgba(255,255,255,.5); flex: none; }
-/* Аватар складывается только в шапке: в строках таблицы админки он 34px уже по
-   разметке, и общий селектор трогать нельзя. */
-.header-tools .avatar { transition: width .3s cubic-bezier(.2,.7,.3,1), height .3s cubic-bezier(.2,.7,.3,1), font-size .3s ease; }
-.user-meta { display: flex; flex-direction: column; line-height: 1.2; gap: 3px; }
-.user-name { font-size: 14px; font-weight: 700; }
-.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px; border: var(--bw-thin) solid var(--line); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 64%, transparent); }
-
-.message { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); font-size: 13.5px; font-weight: 600; box-shadow: var(--inset1); }
-.message::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; }
-.message.success, .message-success { background: var(--ok-tint); color: var(--ok); }
-.message.success::before, .message-success::before { background: var(--ok); }
-.message.error, .message-error { background: var(--danger-tint); color: var(--danger); }
-.message.error::before, .message-error::before { background: var(--danger); }
-
-.alert { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--teal); color: #F1F1F1; font-size: 13.5px; font-weight: 600; box-shadow: var(--e1), inset 0 1px 0 rgba(255,255,255,.18); }
-.alert svg { width: 18px; height: 18px; flex: none; }
-
-.empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 40px 20px; border-radius: var(--r-lg); border: var(--bw-thin) dashed var(--line); background: color-mix(in srgb, var(--parchment) 88%, transparent); box-shadow: var(--inset1); }
-.empty-icon { width: 64px; height: 64px; border-radius: var(--r-lg); display: grid; place-items: center; background: var(--surface); color: var(--muted); box-shadow: var(--e1); }
-.empty-icon svg { width: 30px; height: 30px; }
-.empty-text { color: var(--ink-soft); font-weight: 600; }
-.empty-hint { color: var(--muted); font-size: 12.5px; }
-
-.spinner { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--teal-tint); border-top-color: var(--accent); animation: spin .7s linear infinite; }
-
-/* ---------- people list (enrolled students) ---------- */
-.people-list { display: grid; gap: 8px; }
-.person-row {
-  display: flex; align-items: center; gap: 12px;
-  padding: 10px 12px;
-  border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--parchment) 88%, transparent);
-  box-shadow: var(--inset1);
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: none;
+  transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+  animation: rise .32s ease both;
 }
-.person-row .avatar { width: 34px; height: 34px; font-size: 12px; }
-.person-info { display: flex; flex-direction: column; line-height: 1.2; gap: 2px; min-width: 0; }
-.person-name { font-weight: 700; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.person-login { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
+.card:hover { box-shadow: var(--e2); transform: translateY(-2px); border-color: var(--line-strong); }
 
-/* ---------- table (admin) ---------- */
-.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.card-top { display: flex; align-items: center; gap: 10px; }
+
+.card-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+  background: var(--teal-tint);
+  color: var(--teal-ink);
+  flex: none;
+}
+.card-icon svg { width: 17px; height: 17px; }
+
+.card-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.card-text { font-size: 12.5px; color: var(--ink-soft); }
+.card-meta { font-size: 11.5px; color: var(--muted); }
+
+.dot-sep { margin-inline: 6px; opacity: .5; }
+
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+.card-actions .btn { padding: 7px 12px; font-size: 12px; }
+
+/* ---------- Чипы и пилюли ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--teal);
+  color: #F3F3F3;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.chip-outline {
+  background: transparent;
+  color: var(--teal-ink);
+  border: 1px solid var(--line-strong);
+}
+.chip-muted { background: var(--parchment-deep); color: var(--ink-soft); }
+
+/* ---------- Аватар и пользователь ---------- */
+
+.user-box { display: flex; align-items: center; gap: 10px; }
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #60A5FA, #2563EB);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  flex: none;
+}
+.header-tools .avatar { transition: width .3s cubic-bezier(.4, 0, .2, 1), height .3s cubic-bezier(.4, 0, .2, 1), font-size .3s cubic-bezier(.4, 0, .2, 1); }
+.site-header.is-stuck .header-tools .avatar { width: 30px; height: 30px; font-size: 11px; }
+
+.user-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+
+.top-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- Сообщения и баннер ---------- */
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.message::before { content: "•"; font-weight: 800; line-height: 1.4; }
+.message.success, .message-success { background: var(--ok-tint); color: var(--ok); border-color: var(--done-line); }
+.message.success::before, .message-success::before { content: "✓"; }
+.message.error, .message-error { background: var(--danger-tint); color: var(--danger); border-color: var(--danger); }
+.message.error::before, .message-error::before { content: "!"; }
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: var(--r-md);
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--e1);
+}
+.alert svg { width: 17px; height: 17px; flex: none; }
+
+/* ---------- Пустые состояния ---------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 34px 20px;
+  background: var(--parchment);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+  margin-bottom: 4px;
+}
+.empty-icon svg { width: 20px; height: 20px; }
+.empty-text { font-size: 14px; font-weight: 700; color: var(--ink); }
+.empty-hint { font-size: 12.5px; color: var(--muted); max-width: 44ch; }
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2.5px solid var(--teal-tint);
+  border-top-color: var(--accent);
+  animation: spin .7s linear infinite;
+}
+
+/* ---------- Список людей ---------- */
+
+.people-list { display: flex; flex-direction: column; gap: 8px; }
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition: background-color .15s ease;
+}
+.person-row:hover { background: var(--parchment-deep); }
+.person-row .avatar { width: 32px; height: 32px; font-size: 12px; }
+.person-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.person-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.person-login { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+
+/* ---------- Таблицы ---------- */
+
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .table thead th {
   text-align: left;
-  font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
   color: var(--muted);
-  padding: 14px 16px;
-  border-bottom: var(--bw-thin) solid var(--line);
-  background: color-mix(in srgb, var(--parchment) 86%, transparent);
+  background: var(--parchment);
+  border-bottom: 1px solid var(--line);
 }
-.table tbody td { padding: 13px 16px; border-bottom: var(--bw-thin) solid var(--line); vertical-align: middle; }
+.table thead th:first-child { border-top-left-radius: var(--r-sm); }
+.table thead th:last-child { border-top-right-radius: var(--r-sm); }
+.table tbody td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
 .table tbody tr:last-child td { border-bottom: 0; }
-.table tbody tr { transition: background .12s ease; }
+.table tbody tr { transition: background-color .12s ease; }
 .table tbody tr:hover { background: var(--parchment); }
-.t-num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+.t-num { font-variant-numeric: tabular-nums; }
 .t-strong { font-weight: 700; }
 .t-muted { color: var(--ink-soft); }
 
-.auth-wrap { flex: 1; display: grid; place-items: center; padding-block: 30px; }
-.auth-card { width: min(440px, 100%); padding: 26px; }
+/* ---------- Авторизация ---------- */
+
+.auth-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 30px 18px;
+  background:
+    radial-gradient(90% 120% at 15% -10%, rgba(29, 78, 216, .07) 0%, rgba(29, 78, 216, 0) 55%),
+    var(--parchment);
+}
+:root[data-theme="dark"] .auth-wrap {
+  background:
+    radial-gradient(90% 120% at 15% -10%, rgba(169, 155, 245, .09) 0%, rgba(169, 155, 245, 0) 55%),
+    var(--parchment);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--e3);
+}
 .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-.auth-title { font-size: 22px; font-weight: 800; letter-spacing: -0.015em; }
-.auth-sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+.auth-title { font-size: 21px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+.auth-sub { font-size: 13px; color: var(--muted); }
 
-code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink); background: var(--parchment-deep); padding: 1px 6px; border-radius: var(--r-xs); box-shadow: var(--inset1); letter-spacing: 0; white-space: nowrap; }
+code {
+  font-family: var(--font-mono);
+  font-size: .92em;
+  color: var(--teal-ink);
+  background: var(--parchment-deep);
+  padding: 1px 5px;
+  border-radius: var(--r-xs);
+}
+
+/* ---------- Служебные классы ---------- */
+
 .hidden { display: none !important; }
-.stack { display: grid; gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
 .spacer { flex: 1; }
-
-/* Текст только для скринридеров: видимые label у полей оценки заменяются
-   этим, чтобы не раздувать таблицу, но не терять подпись управления. */
 .sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
-  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
 
-/* Модальное окно: ловушка фокуса заканчивается на контейнере, поэтому у него
-   должен быть видимый индикатор фокуса, когда на него попадает Tab. */
 #modalDialog:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
 
-.submission-content {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-family: inherit;
-  font-size: 13px;
-  margin-top: 8px;
-  padding: 8px;
-  background: var(--parchment);
-  border-radius: var(--r-xs);
-}
-
-@media (max-width: 640px) {
-  .header-row { align-items: flex-start; }
-  .header-tools { width: 100%; justify-content: space-between; }
-  .nav, .top-actions { width: 100%; }
-  .top-actions { justify-content: space-between; }
-  .hero { padding: 24px 20px; }
-  .panel { padding: 18px; }
-  .section-note { display: none; }
-  .table { font-size: 12.5px; }
-  .table thead th, .table tbody td { padding: 10px 12px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
-}
-/* =========================================================
-   MODALS & ASSIGNMENTS STYLES
-   ========================================================= */
+/* ---------- Модальные окна ---------- */
 
 .modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(23, 23, 23, 0.55);
-  backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   padding: 20px;
+  background: rgba(10, 12, 16, .55);
   opacity: 0;
-  pointer-events: none;
-  transition: opacity .2s ease;
+  visibility: hidden;
+  transition: opacity .18s ease, visibility .18s ease;
 }
-
-.modal-overlay.active {
-  opacity: 1;
-  pointer-events: auto;
-}
+.modal-overlay.active { opacity: 1; visibility: visible; }
 
 .modal-content {
-  width: min(600px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  overflow: auto;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--r-xl);
-  box-shadow: var(--e3), 0 0 0 1px var(--line);
-  padding: 24px;
-  transform: scale(0.95);
-  transition: transform .2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: var(--e3);
+  transform: translateY(8px) scale(.98);
+  transition: transform .18s ease;
 }
-
-.modal-overlay.active .modal-content {
-  transform: scale(1);
-}
+.modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  margin-bottom: 16px;
 }
-
-.modal-title {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-}
+.modal-title { font-size: 16px; font-weight: 800; color: var(--ink); }
 
 .modal-close {
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  color: var(--muted);
-  padding: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  transition: color .15s, background .15s;
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
 }
-.modal-close:hover {
-  color: var(--danger);
-  background: var(--danger-tint);
-}
-.modal-close svg { width: 20px; height: 20px; }
+.modal-close:hover { color: var(--danger); background: var(--danger-tint); }
+.modal-close svg { width: 15px; height: 15px; }
 
-/* Assignment List Items */
+/* ---------- Задания и оценки ---------- */
+
 .assignment-item {
-  background: color-mix(in srgb, var(--parchment) 88%, transparent);
-  border-radius: var(--r-md);
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: var(--inset1);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.assignment-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.assignment-info h4 {
-  font-size: 15px;
-  font-weight: 700;
-  margin: 0 0 4px;
-}
-.assignment-meta {
-  font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.assignment-desc {
-  font-size: 13.5px;
-  color: var(--ink-soft);
-  line-height: 1.5;
-}
-
-.assignment-actions {
-  display: flex;
   gap: 8px;
-  margin-top: 4px;
+  padding: 14px;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
 }
+.assignment-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.assignment-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.assignment-info h4 { font-size: 14px; font-weight: 700; color: var(--ink); }
+.assignment-meta { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.assignment-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+.assignment-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
 
-/* Submission Form */
-.submit-form textarea {
-  min-height: 120px;
-  resize: vertical;
-}
+.submit-form textarea { min-height: 120px; resize: vertical; }
 
 .grade-badge {
   display: inline-flex;
@@ -829,436 +1220,435 @@ code { font-family: var(--font-mono); font-size: 0.86em; color: var(--teal-ink);
 .grade-success { background: var(--ok-tint); color: var(--ok); }
 .grade-danger { background: var(--danger-tint); color: var(--danger); }
 
-/* Teacher View Table */
-.submissions-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  margin-top: 10px;
-}
+.submissions-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .submissions-table th {
   text-align: left;
-  padding: 8px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-weight: 600;
+  padding: 9px 12px;
   font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
   text-transform: uppercase;
-}
-.submissions-table td {
-  padding: 10px 8px;
+  color: var(--muted);
+  background: var(--parchment);
   border-bottom: 1px solid var(--line);
-  vertical-align: top;
 }
+.submissions-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--ink); }
 .submissions-table tr:last-child td { border-bottom: 0; }
 
-.student-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.student-cell { display: flex; align-items: center; gap: 10px; }
 .student-avatar-small {
-  width: 24px; height: 24px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--teal-tint);
   color: var(--teal-ink);
-  display: grid; place-items: center;
-  font-size: 10px; font-weight: 700;
+  font-size: 11px;
+  font-weight: 700;
+  flex: none;
 }
-
-.grading-input {
-  width: 60px;
-  padding: 4px 8px;
-  font-size: 13px;
-  text-align: center;
-}
-/* ---------- outline button + spacing utilities ---------- */
-.btn-outline {
-  --btn-bg: transparent;
-  --btn-fg: var(--teal-ink);
-  box-shadow: inset 0 0 0 1.5px var(--accent), var(--e1);
-}
-.btn-outline:hover:not([disabled]) { background: var(--teal-tint); }
-.btn-outline:active:not([disabled]) { box-shadow: inset 0 0 0 1.5px var(--accent), var(--inset1); }
+.grading-input { width: 76px; }
 
 .mt-4 { margin-top: 16px; }
 .mb-4 { margin-bottom: 16px; }
-/* ---------- schedule: feed (дедлайны и события платформы) ---------- */
-.date-filter {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  align-items: end;
-}
 
-.feed-list { display: grid; gap: 10px; }
+/* ---------- Лента событий ---------- */
+
+.date-filter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.feed-list { display: flex; flex-direction: column; gap: 10px; }
 
 .feed-item {
-  background: color-mix(in srgb, var(--parchment) 88%, transparent);
-  border-radius: var(--r-md);
-  box-shadow: var(--inset1);
-  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-left: var(--bw-thick) solid var(--accent);
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-md);
   animation: rise .28s ease both;
-  transition: transform .16s ease, box-shadow .16s ease;
+  transition: box-shadow .15s ease, transform .15s ease;
 }
-.feed-item:hover { transform: translateY(-1px); box-shadow: var(--e1); }
+.feed-item:hover { box-shadow: var(--e2); transform: translateY(-1px); }
 .feed-item.is-overdue { border-left-color: var(--danger); }
+.feed-item.is-event { border-left-color: var(--ok); }
 
-.feed-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.feed-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.feed-info h4 { font-size: 14.5px; font-weight: 700; }
-.feed-course { font-size: 11.5px; color: var(--muted); }
-.feed-desc { font-size: 13px; color: var(--ink-soft); }
-.feed-meta { font-size: 11px; color: var(--muted); display: flex; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.feed-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.feed-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.feed-info h4 { font-size: 14px; font-weight: 700; color: var(--ink); }
+.feed-course { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.feed-desc { font-size: 12.5px; color: var(--ink-soft); }
+.feed-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .feed-due { font-weight: 600; color: var(--ink-soft); }
 
 .feed-state {
-  flex: none;
-  display: inline-flex; align-items: center; gap: 6px;
-  font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-  padding: 4px 10px; border-radius: var(--r-pill);
-}
-.feed-state-none { background: var(--parchment-deep); color: var(--ink-soft); box-shadow: var(--inset1); }
-.feed-state-submitted { background: var(--teal-tint); color: var(--teal-ink); }
-.feed-state-graded { background: var(--ok-tint); color: var(--ok); }
-.feed-state-own { background: transparent; color: var(--teal-ink); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.feed-score { font-size: 11px; font-weight: 800; }
-/* ---------- schedule: официальный таймтейбл (данные из источника) ---------- */
-/* Раньше здесь лежал блок .sched-embed-card — заглушка со ссылкой на сайт вуза,
-   пока расписание не было подключено. Классы ниже живут на реальных данных,
-   а пустой слот загрузки — у .empty-state (он же в ленте), без второго
-   набора стилей на тот же случай. */
-.sched-controls {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.sched-group-field { flex: 1 1 260px; min-width: 0; }
-.sched-week { display: flex; align-items: center; gap: 10px; }
-.sched-week-label {
-  /* 15ch, а не 12 как у прежней подписи месяца: «27 окт – 2 ноя» длиннее, чем
-     «октябрь 2026», и узкая подпись дёргала бы стрелки по горизонтали при
-     каждом листании недели. */
-  min-width: 15ch;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--ink-soft);
-}
-
-/* Навигация по каталогу — институт → курс → группа, те же вкладки, что у
-   виджета rasp-stud.html. Чипы, а не <select>: выбранный институт обязан
-   оставаться на экране, пока человек выбирает курс и группу, — свёрнутый
-   список прятал бы уже сделанный выбор и не показывал, сколько групп в каждом
-   институте до нажатия. Подложка выбранного чипа — тот же --teal с подписью
-   #F3F3F3, что у .chip выше: пара проверена на контраст (ADR-0019), и
-  states не должны спорить друг с другом цветом. */
-.sched-nav { display: grid; gap: 8px; margin: -6px 0 16px; }
-.sched-nav-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.sched-nav-title {
-  min-width: 7ch;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.sched-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.sched-chip {
-  font: inherit; border: 0; cursor: pointer; user-select: none;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 13px; font-size: 12px; font-weight: 600;
-  color: var(--ink-soft); background: color-mix(in srgb, var(--surface) 68%, transparent); border-radius: var(--r-pill);
-  box-shadow: var(--inset1);
-  transition: transform .16s cubic-bezier(.2,.7,.3,1), box-shadow .2s ease,
-              background .18s ease, color .18s ease;
-}
-.sched-chip:hover { color: var(--ink); background: var(--parchment); box-shadow: var(--e1); transform: translateY(-1px); }
-.sched-chip:active { transform: translateY(1px) scale(.985); box-shadow: var(--inset2); }
-.sched-chip:focus-visible { outline: none; box-shadow: var(--e1), 0 0 0 3px var(--teal-tint), 0 0 0 5px var(--ring); }
-.sched-chip.is-selected {
-  background: var(--teal); color: #F3F3F3;
-  box-shadow: var(--e1), inset 0 1px 0 rgba(255,255,255,.22);
-}
-.sched-chip.is-selected:hover { background: var(--teal-hover); color: #F3F3F3; }
-.sched-chip-count { font-size: 10.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.sched-chip.is-selected .sched-chip-count { color: rgba(243,243,243,.78); }
-
-.sched-days { display: grid; gap: 12px; }
-.empty-state.plain { border: 0; box-shadow: none; background: transparent; }
-
-.sched-day {
-  background: color-mix(in srgb, var(--parchment) 88%, transparent);
-  border-radius: var(--r-md);
-  box-shadow: var(--inset1);
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: rise .32s ease both;
-  animation-delay: calc(var(--i, 0) * 35ms);
-  transition: box-shadow .18s ease;
-}
-.sched-day:hover { box-shadow: var(--e1); }
-/* Сегодняшний день — не только подпись, но и место: страница открывается на
-   нём и прокручивает его в поле зрения (schedule.js). Тень и полоса слева
-   держат его заметным и при прокрутке списка. */
-.sched-day.is-today {
-  border-left: var(--bw-thick) solid var(--accent);
-  box-shadow: var(--e1), inset 0 0 0 1px var(--teal-tint);
-}
-.sched-today-chip {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 2px 9px; border-radius: var(--r-pill);
-  font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--teal-ink); background: var(--teal-tint);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.sched-day-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.sched-day-weekday { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-.sched-day-date { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.sched-day-count { margin-left: auto; font-size: 11px; color: var(--muted); }
-
-.lesson-list { display: grid; gap: 8px; }
-.lesson {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border-radius: var(--r-sm);
-  box-shadow: var(--e1);
-  padding: 10px 12px;
-  transition: transform .16s ease, box-shadow .16s ease;
-}
-.lesson:hover { transform: translateX(2px); box-shadow: var(--e2); }
-/* Идущая пара подсвечена полосой: состояние нужно находить взглядом, не читая
-   подпись у каждой строки. */
-.lesson.is-active { box-shadow: var(--e1), inset 3px 0 0 var(--active-line); }
-.lesson-num {
-  flex: none;
-  width: 26px; height: 26px;
-  border-radius: var(--r-xs);
-  display: grid; place-items: center;
-  background: var(--teal-tint); color: var(--teal-ink);
-  font-size: 12px; font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.lesson-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
-.lesson-title { font-size: 14px; font-weight: 700; }
-.lesson-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-.lesson-time { font-weight: 600; color: var(--ink-soft); }
-.lesson-type {
-  flex: none;
-  font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-  padding: 2px 8px; border-radius: var(--r-pill);
-  background: var(--parchment-deep); color: var(--ink-soft);
-  box-shadow: var(--inset1);
-}
-.lesson-sub { font-size: 11.5px; color: var(--muted); }
-/* Имя корпуса стоит вплотную к аудитории и потому не получает разделитель:
-   вместе они читаются как одно — «где проходит». Подчёркивание у ссылки
-   обязательное: в приглушённом цвете имя корпуса неотличимо от обычного слова
-   глазами, и без признака ссылки человек бы не догадался, что оно куда-то
-   ведёт. */
-.lesson-building { color: var(--building-ink); font-variant-numeric: tabular-nums; }
-a.lesson-building { text-decoration: underline; text-underline-offset: 2px; }
-a.lesson-building:hover { color: var(--accent); }
-
-/* ---------- состояние пары ----------
-   Плашка в духе статусов со скриншота: цветной контур, мягкое свечение и значок.
-   Свечение берётся от цвета контура, а не от currentColor: на залитой плашке
-   подпись светлая, и «мягкое свечение тем же цветом» на светлой странице
-   пропадало. --{state}-line — тот же оттенок, что и граница, поэтому в обеих
-   темах свечение как минимум видно. */
-.lesson-status {
-  flex: none;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 4px 10px 4px 8px;
-  border-radius: var(--r-pill);
-  border: 1px solid transparent;
-  font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.lesson-status svg { width: 13px; height: 13px; flex: none; }
-.lesson-status.is-pending {
-  color: var(--pending-ink); background: var(--pending-bg); border-color: var(--pending-line);
-  box-shadow: 0 0 12px -3px var(--pending-line);
+.feed-state-none { background: var(--parchment-deep); color: var(--ink-soft); }
+.feed-state-submitted { background: var(--teal-tint); color: var(--teal-ink); }
+.feed-state-graded, .feed-state-event { background: var(--ok-tint); color: var(--ok); }
+.feed-state-own { background: transparent; color: var(--accent); border: 1px solid var(--line-strong); }
+.feed-score { font-weight: 800; color: var(--ok); font-variant-numeric: tabular-nums; }
+/* ---------- Расписание: недельная сетка ---------- */
+
+.schedule-panel { padding: 0; overflow: hidden; }
+
+.sched-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
 }
-.lesson-status.is-active {
-  color: var(--active-ink); background: var(--active-bg); border-color: var(--active-line);
-  box-shadow: 0 0 16px -3px var(--active-line);
+
+.sched-group-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--parchment);
 }
-.lesson-status.is-done {
-  color: var(--done-ink); background: var(--done-bg); border-color: var(--done-line);
+.sched-group-field .field-label {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
 }
-.lesson-state {
+.sched-group-field .control {
+  width: 170px;
+  max-width: 46vw;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+}
+.sched-group-field .control:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sched-group-field .helper {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sched-week { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sched-week-label { font-size: 13px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.sched-nav { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 0; }
+.sched-nav-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sched-nav-title { flex: none; min-width: 62px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+.sched-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.sched-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.sched-chip:hover { background: var(--parchment-deep); color: var(--ink); }
+.sched-chip:active { box-shadow: var(--inset2); }
+.sched-chip:focus-visible { outline: none; box-shadow: var(--e1), 0 0 0 3px var(--teal-tint), 0 0 0 5px var(--ring); }
+.sched-chip.is-selected { background: var(--teal); border-color: var(--teal); color: #F3F3F3; }
+.sched-chip.is-selected:hover { background: var(--teal-hover); color: #F3F3F3; }
+.sched-chip-count { font-variant-numeric: tabular-nums; opacity: .75; font-weight: 700; }
+.sched-chip.is-selected .sched-chip-count { opacity: .9; }
+
+/* Дни недели — колонки календаря. Вертикальные линии вместо
+   отдельных карточек: неделя читается как одна сетка. */
+.sched-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(162px, 1fr));
+  align-items: stretch;
+  gap: 0;
+  padding: 4px 10px 16px;
+}
+
+.empty-state.plain { background: transparent; border: 0; box-shadow: none; padding: 20px; }
+
+.sched-day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px 10px;
+  border-left: 1px solid var(--line);
+  animation: rise .32s ease both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+.sched-day:first-child { border-left: 0; }
+.sched-day.is-today { background: var(--teal-tint); border-radius: var(--r-md); }
+.sched-day.is-today + .sched-day { border-left-color: transparent; }
+
+.sched-today-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--teal-tint);
+  color: var(--accent);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sched-day-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 14px 4px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.sched-day.is-today .sched-day-head { border-bottom-color: transparent; }
+.sched-day-weekday { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sched-day-date { font-size: 15px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sched-day-count { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sched-day.is-today .sched-day-weekday,
+.sched-day.is-today .sched-day-date,
+.sched-day.is-today .sched-day-count { color: var(--teal-ink); }
+.sched-day.is-today .sched-today-chip { background: var(--surface); color: var(--accent); }
+.sched-day-head .sched-today-chip { position: absolute; top: 14px; right: 4px; }
+
+.lesson-list { display: flex; flex-direction: column; gap: 8px; }
+
+.lesson {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 10px 10px 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--r-md);
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.lesson:hover { border-color: var(--line-strong); box-shadow: var(--e1); }
+.lesson.is-active { box-shadow: inset 3px 0 0 var(--active-line), var(--e1); }
+.lesson--lecture { border-left-color: var(--nav-blue-ink); }
+.lesson--seminar { border-left-color: var(--nav-green-ink); }
+.lesson--lab { border-left-color: var(--nav-amber-ink); }
+.lesson--exam { border-left-color: var(--nav-purple-ink); }
+
+.lesson-num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--parchment);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
   flex: none;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
 }
-.lesson-status-timer {
-  font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
-  color: var(--muted); white-space: nowrap;
+
+.lesson-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.lesson-title { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.lesson-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.lesson-time { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.lesson-type {
+  display: inline-flex;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--parchment-deep);
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
 }
+.lesson--lecture .lesson-type { background: var(--nav-blue-bg); color: var(--nav-blue-ink); }
+.lesson--seminar .lesson-type { background: var(--nav-green-bg); color: var(--nav-green-ink); }
+.lesson--lab .lesson-type { background: var(--nav-amber-bg); color: var(--nav-amber-ink); }
+.lesson--exam .lesson-type { background: var(--nav-purple-bg); color: var(--nav-purple-ink); }
+
+.lesson-sub { font-size: 11px; color: var(--ink-soft); }
+.lesson-building { font-weight: 700; color: var(--building-ink); }
+a.lesson-building:hover { color: var(--accent); }
+
+.lesson-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+.lesson-status svg { width: 13px; height: 13px; }
+.lesson-status.is-pending { color: var(--pending-ink); background: var(--pending-bg); border: 1px solid var(--pending-line); padding: 2px 8px; border-radius: var(--r-pill); }
+.lesson-status.is-active  { color: var(--active-ink);  background: var(--active-bg);  border: 1px solid var(--active-line);  padding: 2px 8px; border-radius: var(--r-pill); }
+.lesson-status.is-done    { color: var(--done-ink);    background: var(--done-bg);    border: 1px solid var(--done-line);    padding: 2px 8px; border-radius: var(--r-pill); }
+
+.lesson-state { display: flex; align-items: center; gap: 1px 8px; flex-wrap: wrap; flex-basis: 100%; margin-left: 28px; }
+.lesson-status-timer { font-family: var(--font-mono); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lesson-status-timer:empty { display: none; }
-@keyframes pulse-dot {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.35); opacity: .65; }
-}
-/* Значок «идёт» дышит на месте. Без transform-box: fill-box началом отсчёта
-   масштаба считается левый верхний угол viewBox (Chromium отдаёт
-   transform-origin 0 0), и кружок уезжает по диагонали на 2.3px за такт —
-   это и есть «дрожит». */
+
+/* Пульс-точка «идёт» лежит внутри <svg> (schedule.js), и
+   без transform-box Chromium отсчитывает scale от левого
+   верхнего угла viewBox — деталь уезжает за такт (ADR-0038). */
 .lesson-status.is-active .status-dot {
   transform-box: fill-box;
   transform-origin: center;
   animation: pulse-dot 1.8s ease-in-out infinite;
 }
 
-.sched-updated { font-size: 11.5px; color: var(--muted); margin-top: 14px; }
-/* Три состояния строки под таблицей: показанное свежее, показанное из архива и
-   показывать нечего. Разница между ними — единственный способ не соврать:
-   «обновлено 3 ноября в 14:20» над вчерашней копией при мёртвом сайте вуза
-   звучит правдой. */
+.sched-updated { padding: 0 18px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+/* Три состояния строки под таблицей: показанное свежее,
+   показанное из архива и показывать нечего. */
 .sched-source-state {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-right: 8px; padding: 2px 9px; border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  padding: 2px 9px;
+  border: 1px solid transparent;
   border-radius: var(--r-pill);
-  font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
 }
-.sched-source-state.is-fresh { color: var(--fresh-ink); background: var(--fresh-bg); border-color: var(--fresh-line); }
+.sched-source-state.is-fresh   { color: var(--fresh-ink);  background: var(--fresh-bg);  border-color: var(--fresh-line); }
 .sched-source-state.is-archive { color: var(--pending-ink); background: var(--pending-bg); border-color: var(--pending-line); }
-.sched-source-state.is-none { color: var(--none-ink); background: var(--none-bg); border-color: var(--none-line); }
+.sched-source-state.is-none    { color: var(--none-ink);   background: var(--none-bg);   border-color: var(--none-line); }
 
 .sched-source-line {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: var(--bw-thin) solid var(--line);
-}
-.sched-source-text { font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 62ch; }
-.sched-source-text code { font-family: var(--font-mono); font-size: 11.5px; }
-.sched-source-line .btn { padding: 8px 14px; font-size: 12px; }
-
-/* панель источника: цифры состояния и кнопки импорта */
-.source-stats { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
-.stat { display: flex; flex-direction: column; gap: 2px; }
-.stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-.stat-value { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.source-actions { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
-.source-count { min-width: 170px; }
-
-@media (max-width: 640px) {
-  .sched-controls { align-items: stretch; }
-  .sched-week { justify-content: space-between; width: 100%; }
-  .sched-source-line { flex-direction: column; align-items: flex-start; }
-  .lesson { align-items: flex-start; flex-wrap: wrap; }
-  .lesson-state { flex-basis: 100%; margin-left: 38px; align-items: flex-start; }
-}
-/* ---------- schedule: events + resources ---------- */
-.feed-item.is-event { border-left-color: var(--ok); }
-.feed-state-event { background: var(--ok-tint); color: var(--ok); }
-.res-link { margin-top: 2px; }
-/* ---------- карта кампуса (ADR-0041) ---------- */
-
-/* Единственная цель этих правил — встроить чужую разметку (Leaflet) в нашу
-   систему токенов. Ни одного нового цвета здесь не появляется: пары «текст +
-   подложка» берутся из уже измеренных (проверка покрытия в
-   scripts/check-frontend.mjs краснит новый оттенок без расчёта), а состояния
-   точки — из существующих токенов состояний расписания. */
-
-.map-controls {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-.map-layers { display: flex; gap: 14px; flex-wrap: wrap; }
-.map-layer {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
-  font-size: 13px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.sched-source-text { flex: 1; min-width: 220px; }
+.sched-source-text code { font-size: 11px; }
+.sched-source-line .btn { padding: 5px 11px; font-size: 12px; }
+
+.source-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 118px;
+  padding: 10px 14px;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.stat-label { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.stat-value { font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.source-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.source-count { font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Карта ---------- */
+
+.map-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.map-layers { display: flex; flex-direction: column; gap: 6px; }
+.map-layer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 68%, transparent);
-  border-radius: var(--r-pill);
-  padding: 8px 14px;
-  box-shadow: var(--e1);
+  font-size: 13px;
   cursor: pointer;
 }
-.map-layer input { width: 16px; height: 16px; accent-color: var(--accent); }
+.map-layer input { accent-color: var(--accent); cursor: pointer; }
 
-/* Кружок состояния: 12px — тот же размер, что у точки в легенде карты, и он
-   несёт состояние, поэтому дублируется и в списке, и в блоке «не показано». */
 .map-key {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--line);
-  box-shadow: 0 0 0 1.5px var(--parchment);
-}
-.map-key.is-resolved,
-.map-key.is-events { background: var(--teal); }
-.map-key.is-lessons { background: var(--active-line); }
-.map-key.is-unresolved { background: var(--pending-line); }
-.map-key.is-missing { background: var(--danger); }
-.map-key.is-no_building,
-.map-key.is-several,
-.map-key.is-no_place,
-.map-key.is-no_date { background: var(--line-strong); }
-
-.map-frame { position: relative; }
-.map-canvas {
-  height: 440px;
-  border-radius: var(--r-md);
-  box-shadow: var(--inset2);
-  background: var(--parchment-deep);
-}
-.leaflet-container { font-family: var(--font); font-size: 13px; }
-.leaflet-container a { color: var(--accent); }
-.leaflet-container a:hover { color: var(--ink); border-bottom-color: currentColor; }
-.leaflet-tile { filter: grayscale(1); }
-
-/* Подложка — чужие тайлы, и перекрасить их в токены нельзя. В тёмной теме
-   светлая карта осталась бы единственным ярким блоком страницы и слепила бы;
-   затемнение — единственное, что можно сделать с содержимым, которого у нас
-   нет. Точки и подписи фильтра не касаются: они рисуются нашим SVG. */
-[data-theme="dark"] .leaflet-tile { filter: grayscale(1) brightness(.82); }
-
-.map-notice {
-  position: absolute;
-  inset: auto 16px 16px 16px;
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: var(--r-sm);
-  font-size: 13px;
-  color: var(--ink);
-  background: var(--surface);
-  box-shadow: var(--e2);
-  max-width: 62ch;
-}
-.map-status { margin-top: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
-
-.map-subtitle {
-  margin: 18px 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--parchment);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
+  color: var(--ink-soft);
+  box-shadow: 0 0 0 1.5px var(--parchment);
 }
+.map-key.is-resolved, .map-key.is-events { background: var(--teal); color: #F3F3F3; border-color: var(--teal); }
+.map-key.is-lessons { background: var(--active-bg); color: var(--active-ink); border-color: var(--active-line); }
+.map-key.is-unresolved { background: var(--pending-bg); color: var(--pending-ink); border-color: var(--pending-line); }
+.map-key.is-missing { background: var(--danger-tint); color: var(--danger); border-color: var(--danger); }
+.map-key.is-no_building, .map-key.is-several, .map-key.is-no_place, .map-key.is-no_date { background: var(--none-bg); color: var(--none-ink); border-color: var(--none-line); }
+
+.map-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+}
+
+.map-canvas {
+  position: relative;
+  height: 560px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--parchment-deep);
+  border: 1px solid var(--line);
+}
+
+.leaflet-container { font-family: var(--font); background: var(--parchment-deep); }
+.leaflet-container a { color: var(--accent); }
+.leaflet-container a:hover { text-decoration: underline; }
+.leaflet-tile { filter: saturate(.9); }
+[data-theme="dark"] .leaflet-tile { filter: saturate(.7) brightness(.82); }
+
+.map-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  font-size: 13px;
+}
+.map-status { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.map-subtitle { color: var(--accent); font-weight: 700; }
+
 .map-list { display: flex; flex-direction: column; gap: 6px; }
 .map-row {
   display: flex;
@@ -1267,8 +1657,9 @@ a.lesson-building:hover { color: var(--accent); }
   flex-wrap: wrap;
   padding: 8px 10px;
   border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  box-shadow: var(--inset1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
 }
 .map-row-title { font-size: 14px; font-weight: 700; color: var(--ink); }
 .map-row-count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1283,365 +1674,154 @@ a.lesson-building:hover { color: var(--accent); }
 }
 .map-unplaced-what { font-size: 13.5px; color: var(--ink); }
 .map-unplaced-count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.map-unplaced-examples {
-  grid-column: 2 / -1;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.map-hint { margin-top: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.5; max-width: 62ch; }
-.map-hint code { font-family: var(--font-mono); font-size: 11.5px; }
+.map-unplaced-examples { grid-column: 2 / -1; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
 
-/* Всплывающее окно Leaflet: его обёртка и хвостик красятся своими свойствами,
-   поэтому перекрашиваются оба — иначе окно остаётся белым осколком на тёмной
-   странице. Пара «текст + подложка» здесь та же, что у панелей. */
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip { background: var(--surface); color: var(--ink); box-shadow: var(--e2); }
-.leaflet-popup-content { margin: 12px 14px; line-height: 1.45; }
-.map-popup { display: flex; flex-direction: column; gap: 4px; }
-.map-popup strong { font-size: 14px; }
-.map-popup-sub,
-.map-popup-meta { font-size: 12px; color: var(--muted); }
-.map-popup-day,
-.map-popup-lesson { font-size: 12.5px; color: var(--ink); }
-.map-popup-lessons { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.map-hint { font-size: 12.5px; color: var(--muted); }
+.map-hint code { font-size: 11.5px; }
 
-/* Потолок именно у списка, а не у всего окна. Leaflet считает maxHeight во
-   время открытия, когда строк ещё нет: они приезжают вторым запросом, и без
-   этого потолка окно разрастается выше карты (живой браузер: 1095px на карте
-   440px), а автопан уже ничем не поможет. Заголовок остаётся на месте —
-   прокручивается только список. */
-.map-popup-lessons { max-height: 160px; overflow-y: auto; overscroll-behavior: contain; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); box-shadow: var(--e3); border-radius: var(--r-md); }
+.leaflet-popup-content { margin: 12px 14px; font-size: 13px; }
 
-/* Строка пары в окне — кнопка: нажатие на пару перебрасывает карту на её
-   корпус (запрос владельца). Внешность остаётся текстовой строкой — рамка и
-   заливка убраны, у окна и так свой контур, — а нажимность показывают
-   подчёркивание при наведении и кольцо фокуса, как у остальных контролов. */
+.map-popup { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+.map-popup strong { font-size: 13.5px; color: var(--ink); }
+.map-popup-sub, .map-popup-meta { font-size: 12px; color: var(--muted); }
+.map-popup-day, .map-popup-lesson { font-size: 12.5px; color: var(--ink-soft); }
+.map-popup-lessons { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+
 button.map-popup-lesson {
-  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
   text-align: left;
-  background: transparent;
-  border: 0;
-  padding: 2px 4px;
-  margin: 0 -4px;
-  border-radius: var(--r-xs);
   cursor: pointer;
 }
-button.map-popup-lesson:hover { text-decoration: underline; }
+button.map-popup-lesson:hover { background: var(--parchment-deep); }
 button.map-popup-lesson:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 
-/* Выбранная точка. Цвет и толщину границы рисует map.js через setStyle по
-   токенам темы; здесь остаётся тёмный ореол. Он нужен потому, что подложку
-   рисует оператор и её цвет нам неизвестен: яркий янтарь на светлой схеме
-   карты без него сливается с фоном. */
-.map-marker-focus {
-  filter: drop-shadow(0 0 1px var(--map-focus-case)) drop-shadow(0 0 4px var(--map-focus-case));
-}
+.map-marker-focus { filter: drop-shadow(0 0 1px var(--map-focus-case)) drop-shadow(0 0 4px var(--map-focus-case)); }
 
-@media (max-width: 640px) {
-  .map-canvas { height: 320px; }
-  .map-layer { flex: 1 1 auto; }
-  .map-unplaced-row { grid-template-columns: 12px minmax(0, 1fr); }
-  .map-unplaced-count { grid-column: 2; }
-}
+/* ---------- Приветствие на главной ---------- */
 
-/* =========================================================
-   REDESIGN — GREETING + PASTEL CARDS
-   ========================================================= */
-
-/* Первый скриншот: приветствие с именем, которое можно вписать прямо здесь.
-   Имя хранится локально и не уходит на сервер — это очень личное приветствие. */
 .hero-greeting {
-  margin-top: 24px;
-  padding: 20px 22px;
-  border: var(--bw-thin) solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
-.greeting-line { font-size: clamp(21px, 3vw, 30px); line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; }
-.greeting-name { color: var(--accent); }
-.greeting-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-.greeting-row .control { flex: 1 1 220px; max-width: 320px; }
-.greeting-hint { margin-top: 10px; }
 
-/* Третий скриншот: пастельные карточки с мягкими подложками. */
-.grid-cards .card:nth-child(4n + 1),
-.grid-cards .card:nth-child(4n + 2),
-.grid-cards .card:nth-child(4n + 3),
-.grid-cards .card:nth-child(4n + 4) { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.greeting-line { font-size: 15px; font-weight: 700; color: var(--ink); }
+.greeting-name { color: var(--accent); }
+
+.greeting-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.greeting-row .control { flex: 1; min-width: 220px; }
+.greeting-hint { font-size: 12px; color: var(--muted); }
+
 .grid-cards .card .chip-outline { background: var(--surface); }
+/* ---------- Дополнительные мелкие блоки ---------- */
+
+.submission-content {
+  padding: 14px;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.sched-source-text { font-size: 12.5px; color: var(--ink-soft); }
+
+/* Ссылка «Открыть» у карточки ресурса в расписании. */
+.res-link { margin-top: 2px; }
+
+/* ---------- Ключевые кадры ----------
+   @keyframes закрывающей скобкой на нулевой колонке: так их
+   отрезает plainCss-вырезка медиа-блоков в check-frontend. */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ripple {
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+/* Лесенчатое появление карточек: .sched-day получает --i
+   инлайном из schedule.js, задержка считается в правиле. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Пульс-точка «идёт»: scale внутри <svg> — см. правило
+   .lesson-status.is-active .status-dot выше (ADR-0038). */
+@keyframes pulse-dot {
+  0%, 100% { opacity: .55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 980px) {
+  .main { padding-block: 20px 32px; }
+  .hero { padding: 22px; }
+  .hero-title { font-size: 23px; }
+}
+
+/* 404 без скриптов (ADR-0013): пункты шапки лежат прямо в
+   HTML, кнопки-меню нет — на узком экране ссылки ложатся
+   строкой под брендом, а не прячутся в несуществующий
+   выпадающий список. */
+@media (max-width: 900px) {
+  .app-shell--static .header-bar { flex-wrap: wrap; }
+  .app-shell--static .header-nav {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 2px 0 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 980px) {
+  .sched-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sched-day { padding-bottom: 14px; }
+}
 
 @media (max-width: 640px) {
-  .greeting-row .control { max-width: none; }
-  .hero { padding: 24px 20px; }
+  .container { padding-inline: 14px; }
+  .panel { padding: 16px; }
+  .schedule-panel { padding: 0; }
+  .page-title { font-size: 22px; }
+  .sched-days { grid-template-columns: minmax(0, 1fr); padding-inline: 6px; }
+  .sched-day { border-left: 0; border-top: 1px solid var(--line); padding: 6px 8px 14px; }
+  .sched-day:first-child { border-top: 0; }
+  .grid-cards { grid-template-columns: minmax(0, 1fr); }
+  .footer-row { flex-direction: column; align-items: flex-start; }
+  .map-canvas { height: 420px; }
 }
 
-/* =========================================================
-   AURA BACKDROP + GLASS BLUR
-   ========================================================= */
-
-/* Живой фон стоит позади main/header/footer и не ловит указатель.
-   Основа — mesh-градиент (приглушённый шалфей, оливковая дымка, тёплый
-   off-white, сильный гауссиан, плёночное зерно), снятый одним кадром.
-   Он тяжёлый размытием, поэтому читается как живая подложка, а не как
-   картинка с сюжетом. Движение даёт не он сам, а медленный дрейф кадра
-   и дышащие поверх него CSS-сферы: файл остаётся статичным и лёгким,
-   а подложка — живой. */
-.bg-aura-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  background: linear-gradient(135deg, #F3EBDD 0%, #E6E8D6 34%, #DFE8D9 68%, #F5EBDD 100%);
-  background-size: 180% 180%;
-  animation: meshShift 38s ease-in-out infinite alternate;
-}
-
-/* Кадр градиента. Зум и медленный сдвиг дают «дыхание», смена
-   насыщенности — еле заметный перелив света. Анимируется только
-   трансформация и фильтр: сам файл не перерисовывается. */
-.bg-aura-layer::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  background-image: url("assets/bg-mesh-light.jpg");
-  background-size: cover;
-  background-position: center;
-  transform: scale(1.03);
-  animation: meshDrift 70s ease-in-out infinite alternate;
-  will-change: transform, filter;
-}
-
-/* Тёмная тема — свой кадр и свой набор кадров анимации: значение
-   filter в keyframes перебивает обычное правило, поэтому для тёмной
-   темы объявлена отдельная параллельная анимация. */
-:root[data-theme="dark"] .bg-aura-layer {
-  background: linear-gradient(135deg, #10140F 0%, #13160F 38%, #171B14 68%, #0D100C 100%);
-}
-:root[data-theme="dark"] .bg-aura-layer::before {
-  background-image: url("assets/bg-mesh-dark.jpg");
-  animation-name: meshDriftDark;
-}
-
-/* Три медленные «сферы» дышат с разными периодами, поэтому узор не
-   повторяется синхронно. На светлой подложке «свет» невидим, поэтому
-   сферы красят её умножением: пятно уходит в тень, и фон дышит. В
-   тёмной теме смешивание экраном — там сферы действительно светятся. */
-.aura-wave {
-  position: absolute;
-  width: 78vmax;
-  height: 78vmax;
-  border-radius: 46% 54% 52% 48% / 52% 48% 56% 44%;
-  filter: blur(88px);
-  opacity: .3;
-  mix-blend-mode: multiply;
-  will-change: transform, border-radius;
-  animation: auraBreathe 26s ease-in-out infinite;
-}
-.aura-wave--sage {
-  top: -38vmax;
-  left: -24vmax;
-  background: radial-gradient(circle at 38% 42%, #A1BA96 0%, #C2D1B8 42%, rgba(245,240,230,0) 72%);
-  opacity: .38;
-}
-.aura-wave--ivory {
-  top: -4vmax;
-  right: -30vmax;
-  background: radial-gradient(circle at 62% 48%, #FFF8E9 0%, #F2E4CC 46%, rgba(245,240,230,0) 74%);
-  animation-duration: 34s;
-  animation-delay: -9s;
-  opacity: .3;
-}
-.aura-wave--olive {
-  bottom: -42vmax;
-  left: 6vmax;
-  background: radial-gradient(circle at 50% 50%, #9EA075 0%, #BBB994 48%, rgba(245,240,230,0) 76%);
-  animation-duration: 42s;
-  animation-delay: -17s;
-  opacity: .26;
-}
-
-.aura-glow {
-  position: absolute;
-  inset: -10%;
-  background: radial-gradient(ellipse at 50% 112%, rgba(255,250,240,.95), rgba(245,240,230,0) 62%);
-  filter: blur(38px);
-  mix-blend-mode: soft-light;
-  animation: auraGlow 30s ease-in-out infinite;
-}
-
-/* Рассфокусированные световые пятна — «light leaks» без видеофайла. */
-.bokeh {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.96), rgba(191,208,180,.38) 55%, rgba(245,240,230,0) 72%);
-  filter: blur(30px);
-  mix-blend-mode: overlay;
-  opacity: .55;
-  animation: bokehFloat 22s ease-in-out infinite;
-}
-.bokeh--1 { width: 22vmax; height: 22vmax; top: 12%; left: 8%; animation-delay: -4s; }
-.bokeh--2 { width: 14vmax; height: 14vmax; top: 60%; right: 12%; animation-duration: 28s; animation-delay: -13s; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.85), rgba(166,169,134,.32) 55%, rgba(245,240,230,0) 72%); }
-.bokeh--3 { width: 9vmax; height: 9vmax; bottom: 8%; left: 42%; animation-duration: 19s; animation-delay: -7s; opacity: .3; background: radial-gradient(circle at 35% 35%, rgba(255,250,240,.9), rgba(243,233,215,.4) 55%, rgba(245,240,230,0) 72%); }
-
-/* Вуаль поверх кадра: поднимает светлоту фона и прячет шов кадрирования
-   (кадр шире экрана, иначе в дрейфе проступали бы края). */
-.bg-aura-veil {
-  position: absolute;
-  inset: 0;
-  background: rgba(247, 243, 234, .12);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-/* Плёночное зерно: SVG-шум, без внешнего файла. Смещается рывками по
-   шагам — так зерно дёргается, а не плывёт. */
-.bg-aura-layer::after {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  opacity: .22;
-  mix-blend-mode: soft-light;
-  animation: grainJitter 1.4s steps(4) infinite;
-}
-
-:root[data-theme="dark"] .aura-wave {
-  mix-blend-mode: screen;
-  opacity: .4;
-}
-:root[data-theme="dark"] .aura-wave--sage {
-  background: radial-gradient(circle at 38% 42%, #2D3A2B 0%, #3B4A36 42%, rgba(16,20,15,0) 72%);
-  opacity: .5;
-}
-:root[data-theme="dark"] .aura-wave--ivory {
-  background: radial-gradient(circle at 62% 48%, #4A4434 0%, #383327 46%, rgba(16,20,15,0) 74%);
-  opacity: .45;
-}
-:root[data-theme="dark"] .aura-wave--olive {
-  background: radial-gradient(circle at 50% 50%, #34382A 0%, #424630 48%, rgba(16,20,15,0) 76%);
-  opacity: .4;
-}
-:root[data-theme="dark"] .aura-glow {
-  background: radial-gradient(ellipse at 50% 112%, rgba(255,248,232,.12), rgba(16,20,15,0) 62%);
-  mix-blend-mode: screen;
-}
-:root[data-theme="dark"] .bokeh {
-  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.16), rgba(191,208,180,.10) 55%, rgba(16,20,15,0) 72%);
-  mix-blend-mode: screen;
-  opacity: .45;
-}
-:root[data-theme="dark"] .bg-aura-veil { background: rgba(13, 16, 12, .28); }
-:root[data-theme="dark"] .bg-aura-layer::after { opacity: .16; }
-
-@keyframes meshShift {
-  0%   { background-position: 0% 40%; }
-  100% { background-position: 100% 60%; }
-}
-@keyframes meshDrift {
-  0% {
-    transform: scale(1.03) translate3d(-1.4%, 1.2%, 0);
-    filter: saturate(1.02) brightness(1.02) contrast(.98);
-  }
-  50% {
-    transform: scale(1.09) translate3d(1.2%, -1%, 0);
-    filter: saturate(1.12) brightness(1.06) contrast(1);
-  }
-  100% {
-    transform: scale(1.15) translate3d(2%, 1.4%, 0);
-    filter: saturate(1.05) brightness(1.03) contrast(.99);
-  }
-}
-@keyframes meshDriftDark {
-  0% {
-    transform: scale(1.03) translate3d(-1.4%, 1.2%, 0);
-    filter: saturate(.92) brightness(1.02) contrast(1.02);
-  }
-  50% {
-    transform: scale(1.09) translate3d(1.2%, -1%, 0);
-    filter: saturate(1.04) brightness(1.1) contrast(1.04);
-  }
-  100% {
-    transform: scale(1.15) translate3d(2%, 1.4%, 0);
-    filter: saturate(.96) brightness(1.04) contrast(1.02);
-  }
-}
-@keyframes auraBreathe {
-  0%, 100% { transform: translate3d(-4%, -3%, 0) scale(1); border-radius: 46% 54% 52% 48% / 52% 48% 56% 44%; }
-  50%      { transform: translate3d(6%, 5%, 0) scale(1.14); border-radius: 54% 46% 44% 56% / 44% 56% 48% 52%; }
-}
-@keyframes auraGlow {
-  0%, 100% { opacity: .75; transform: translate3d(0, 0, 0); }
-  50%      { opacity: 1; transform: translate3d(0, -3%, 0); }
-}
-@keyframes bokehFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: .48; }
-  50%      { transform: translate3d(4%, -6%, 0) scale(1.12); opacity: .68; }
-}
-@keyframes grainJitter {
-  0%   { background-position: 0 0; }
-  25%  { background-position: -18px 12px; }
-  50%  { background-position: 14px -16px; }
-  75%  { background-position: -10px -12px; }
-  100% { background-position: 0 0; }
-}
-
-/* ---------- стекло ----------
-   Размытие подложки + лёгкий насыщенный тон + тонкая световая кромка
-   сверху. Плотность подложки задана в каждом правиле отдельно: чем
-   прозрачнее плашка, тем больше фона под ней видно — и тем ближе текст
-   к фоновому пятну. Здесь та же бумага, что и раньше, только с
-   размытием, а не «молочная» заливка поверх картинки. */
-.site-header,
-.brand,
-.top-actions,
-.panel,
-.hero,
-.hero-greeting,
-.card,
-.control,
-.message,
-.person-row,
-.table thead th,
-.assignment-item,
-.feed-item,
-.sched-day,
-.lesson,
-.empty-state,
-.modal-content,
-.btn-secondary,
-.btn-icon,
-.chip,
-.chip-muted,
-.footer-row,
-.radio-card,
-.sched-chip,
-.map-layer,
-.map-row {
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-}
-
-/* Кромка — тонкая световая линия по верхнему краю плашки: именно она
-   отделяет стекло от фона, когда подложка почти прозрачная. В тёмной
-   теме кромка слабее (светлее нечего рисовать). */
-.site-header,
-.brand,
-.top-actions,
-.panel,
-.hero,
-.hero-greeting,
-.card,
-.modal-content {
-  box-shadow: var(--e2), inset 0 1px 0 var(--glass-rim);
-}
-.card { box-shadow: var(--e1), inset 0 1px 0 var(--glass-rim); }
-.card:hover { box-shadow: var(--e3), inset 0 1px 0 var(--glass-rim); }
-
+/* Один стоп-кран на всё движение: пользователь с
+   prefers-reduced-motion получает статичную картинку. */
 @media (prefers-reduced-motion: reduce) {
-  .bg-aura-layer, .aura-wave, .aura-glow, .bokeh, .bg-aura-layer::before,
-  .bg-aura-layer::after { animation: none; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

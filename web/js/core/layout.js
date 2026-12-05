@@ -1,32 +1,27 @@
-// Шапка и футер — один компонент вместо шести копий разметки (остаток T3.1,
-// ADR-0013).
+// Каркас интерфейса: верхняя шапка-«остров» и футер — один компонент вместо
+// копий разметки на каждой странице (остаток T3.1, ADR-0013).
 //
 // Зачем это здесь, а не в серверных шаблонах: страницы раздаёт либо Go-сервер
 // (вариант A), либо GitHub Pages (вариант B), и partial-шаблон был бы правкой
 // только половины раздачи. CSS при этом остаётся единственный: файл не меняет
-// ни одного класса, ни одной вложенности — он воспроизводит разметку, которая
-// лежала в HTML, символ в символ.
+// ни одного класса, ни одной вложенности вне каркаса.
 //
-// Размен, о котором надо помнить: шапка появляется только когда исполняется JS.
-// Для этого приложения он ничего нового не ломает — без JS на страницах не
-// появляется ни один список (данные приходят из API), так что «шапка без JS»
-// была бы единственной рабочей частью пустой страницы.
+// Раскладка: сверху горизонтальная навигация (бренд, ссылки страницы и
+// инструменты справа), под ней колонка содержимого. При прокрутке шапка
+// «сжимается» в компактную пилюлю-остров: класс .is-stuck ставит этот файл,
+// геометрию и переходы описывает style.css (ADR-0039 сохранён: sticky,
+// --header-h, гистерезис порогов).
 //
-// Страница задаёт себе четыре вещи атрибутами на <body>:
+// Страница задаёт себе несколько вещей атрибутами на <body>:
 //   data-layout       — вариант навигации (ключ в PAGES ниже),
 //   data-brand-sub    — подпись рядом с названием,
 //   data-footer-note  — левая строка футера (если футер на странице есть),
 //   data-footer-stack — правая строка футера (на главной отличается).
 //
-// Шапка умеет ещё одно: прилипает к верху и по прокрутке складывается в
-// компактную полосу (ADR-0039). Геометрия сложенного состояния лежит в style.css
-// под классом is-stuck, а сам класс ставит этот файл: решение зависит от
-// фактической высоты шапки в строке прокрутки, а её CSS не знает.
-//
-// Идентификаторы в шапке (#logoutBtn, #adminLink, #loginLink, #userAvatar,
-// #userName, #userRole, #themeToggle) те же, что были в HTML: скрипты страниц и
-// jsdom-сьюты к ним обращаются, и переименование стало бы поломкой интерфейса,
-// а не рефакторингом.
+// Идентификаторы (#logoutBtn, #adminLink, #loginLink, #authLinks, #userAvatar,
+// #userName, #userRole, #themeToggle) те же, что были в HTML: скрипты страниц
+// и jsdom-сьюты к ним обращаются, и переименование стало бы поломкой
+// интерфейса, а не рефакторингом.
 (function (global) {
     "use strict";
 
@@ -40,90 +35,122 @@
         pin: '<path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
         back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
         logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+        menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
     };
 
     // Значения по умолчанию — те же тексты, что стоят на главной.
     const DEFAULT_SUB = "Student OS · Go · SQLite";
-    const DEFAULT_FOOTER_NOTE = "Design · Parchment / Neumorphic / Petrol";
+    const DEFAULT_TITLE = "SOS";
+    const DEFAULT_FOOTER_NOTE = "Design · Bronze / Graphite / Ivory";
     const DEFAULT_FOOTER_STACK = "Go · SQLite · Vanilla JS";
 
-    // Варианты навигации. items: ссылка (href/label), «user» — блок имени,
-    // «logout» — кнопка выхода. primary = синяя кнопка, остальное — вторичная.
+    // Варианты навигации. items — ссылки шапки; user — блок профиля справа;
+    // logout — кнопка выхода рядом с переключателем темы. current — адрес
+    // страницы, который помечается как «здесь».
+    //
     // Поле id — не только атрибут разметки: scripts/check-frontend.mjs читает
     // именно его, чтобы сверить getElementById-мишени страниц с тем, что
     // объявляет компонент (обычный HTML-литерал тут был бы виден лучше, но
     // разметка-то генерируется).
     const PAGES = {
         index: {
-            wrapper: "nav",
-            id: "authLinks",
+            title: "Главная",
+            current: "./",
             items: [
+                { href: "./", label: "Главная" },
                 { href: "schedule", label: "Расписание" },
-                { href: "login", label: "Войти" },
-                { href: "register", label: "Регистрация", primary: true },
+                { href: "map", label: "Карта" },
+                { href: "login", label: "Войти", id: "loginLink" },
+                { href: "dashboard", label: "Кабинет", id: "indexDashboardLink", hidden: true },
             ],
         },
         login: {
-            wrapper: "nav",
-            items: [{ href: "register", label: "Регистрация" }],
+            title: "Вход",
+            current: "login",
+            items: [
+                { href: "./", label: "Главная" },
+                { href: "schedule", label: "Расписание" },
+                { href: "register", label: "Регистрация" },
+            ],
         },
         register: {
-            wrapper: "nav",
-            items: [{ href: "login", label: "Войти" }],
+            title: "Регистрация",
+            current: "register",
+            items: [
+                { href: "./", label: "Главная" },
+                { href: "schedule", label: "Расписание" },
+                { href: "login", label: "Войти" },
+            ],
         },
         schedule: {
-            wrapper: "actions",
+            title: "Расписание",
+            current: "schedule",
             items: [
-                { href: "dashboard", label: "Кабинет", icon: "home" },
-                { href: "login", label: "Войти", id: "loginLink", primary: true },
+                { href: "dashboard", label: "Кабинет" },
+                { href: "schedule", label: "Расписание" },
+                { href: "map", label: "Карта" },
+                { href: "profile", label: "Профиль" },
+                { href: "login", label: "Войти", id: "loginLink" },
             ],
         },
         dashboard: {
-            wrapper: "actions",
+            title: "Кабинет",
+            current: "dashboard",
+            user: true,
+            logout: true,
             items: [
-                { href: "schedule", label: "Расписание", icon: "calendar" },
-                { href: "map", label: "Карта", icon: "pin" },
+                { href: "dashboard", label: "Кабинет" },
+                { href: "schedule", label: "Расписание" },
+                { href: "map", label: "Карта" },
                 { href: "profile", label: "Профиль" },
-                { href: "admin", label: "Админ", icon: "shield", id: "adminLink", hidden: true },
-                { user: true },
-                { action: "logout" },
+                { href: "admin", label: "Админ", id: "adminLink", hidden: true },
             ],
         },
         map: {
-            wrapper: "actions",
+            title: "Карта",
+            current: "map",
+            user: true,
+            logout: true,
             items: [
-                { href: "dashboard", label: "В кабинет", icon: "back" },
-                { href: "schedule", label: "Расписание", icon: "calendar" },
-                { user: true },
-                { action: "logout" },
+                { href: "dashboard", label: "Кабинет" },
+                { href: "schedule", label: "Расписание" },
+                { href: "map", label: "Карта" },
+                { href: "profile", label: "Профиль" },
             ],
         },
         profile: {
-            wrapper: "actions",
+            title: "Профиль",
+            current: "profile",
+            user: true,
+            logout: true,
             items: [
-                { href: "dashboard", label: "В кабинет", icon: "back" },
-                { href: "schedule", label: "Расписание", icon: "calendar" },
-                { href: "map", label: "Карта", icon: "pin" },
-                { user: true },
-                { action: "logout" },
+                { href: "dashboard", label: "Кабинет" },
+                { href: "schedule", label: "Расписание" },
+                { href: "map", label: "Карта" },
+                { href: "profile", label: "Профиль" },
             ],
         },
         admin: {
-            wrapper: "actions",
+            title: "Администрирование",
+            current: "admin",
+            user: true,
+            logout: true,
             items: [
-                { href: "dashboard", label: "В кабинет", icon: "back" },
+                { href: "dashboard", label: "Кабинет" },
+                { href: "schedule", label: "Расписание" },
+                { href: "map", label: "Карта" },
                 { href: "profile", label: "Профиль" },
-                { action: "logout" },
+                { href: "admin", label: "Админ" },
             ],
         },
     };
 
-    const SWATCHES = ["sage", "olive", "ivory", "graphite", "surface"]
+    const SWATCHES = ["bronze", "graphite", "ivory", "sand", "surface"]
         .map((name) => `<span class="swatch ${name}"></span>`)
         .join("");
 
     // Свой local escape, а не GS.escapeHtml: файл подключается раньше common.js
-    // и не имеет права зависеть от него — шапка нужна даже если API-слой ниже
+    // и не имеет права зависеть от него — каркас нужен даже если API-слой ниже
     // упадёт. Значения берутся из атрибутов нашего же HTML, но атрибут —
     // произвольная строка, и экранировать её всё равно надо.
     function escapeText(value) {
@@ -139,28 +166,32 @@
         return `<svg ${SVG_ATTRS} aria-hidden="true">${ICONS[name]}</svg>`;
     }
 
-    function link(item) {
-        const classes = item.primary ? ["btn"] : ["btn", "btn-secondary"];
+    // Пункт шапки. Текущая страница помечается классом is-active (синяя
+    // подложка + акцентный цвет текста, пара --accent/--teal-tint в
+    // CONTRAST_PAIRS).
+    function link(item, current) {
+        const classes = ["header-link"];
         if (item.hidden) classes.push("hidden");
+        if (item.href && item.href === current) classes.push("is-active");
         const id = item.id ? ` id="${item.id}"` : "";
         const mark = item.icon ? icon(item.icon) : "";
         // Ссылки ведут на страницы, а не в API, поэтому путь относительный:
         // под каталогом GitHub Pages "/login" указал бы не туда (ADR-0011).
-        return `<a${id} href="${escapeText(item.href)}" class="${classes.join(" ")}">${mark}${escapeText(item.label)}</a>`;
+        return `<a${id} href="${escapeText(item.href)}" class="${classes.join(" ")}"${classes.includes("is-active") ? ' aria-current="page"' : ""}>${mark}<span>${escapeText(item.label)}</span></a>`;
+    }
+
+    function navItems(items, current) {
+        return items.map((item) => link(item, current)).join("\n");
     }
 
     function userBox() {
-        return `<div class="user-box">
+        return `<div class="header-user">
             <span class="avatar" id="userAvatar" aria-hidden="true">?</span>
             <span class="user-meta">
                 <span class="user-name" id="userName">Загрузка…</span>
-                <span class="chip chip-muted" id="userRole">—</span>
+                <span class="user-role" id="userRole">—</span>
             </span>
         </div>`;
-    }
-
-    function logoutButton() {
-        return `<button id="logoutBtn" class="btn btn-secondary">${icon("logout")}Выйти</button>`;
     }
 
     // Переключатель темы. Два значка в одной кнопке: какой показать, решает CSS
@@ -175,16 +206,18 @@
         </button>`;
     }
 
-    function navItems(items) {
-        return items.map((item) => {
-            if (item.user) return userBox();
-            if (item.action === "logout") return logoutButton();
-            return link(item);
-        }).join("\n");
+    // Выход: значок с доступным именем. Подпись живёт в aria-label, потому что
+    // в шапке кнопка стоит рядом с чипом пользователя и текстом заняла бы
+    // вторую строку у того же имени.
+    function logoutButton() {
+        return `<button id="logoutBtn" class="btn btn-icon header-logout" type="button"
+            aria-label="Выйти" title="Выйти">${icon("logout")}</button>`;
     }
 
-    function headerInner(sub, spec) {
-        const brand = `<a href="./" class="brand">
+    // ---------- шапка ----------
+
+    function brandBlock(sub) {
+        return `<a href="./" class="brand">
             <span class="brand-mark" aria-hidden="true">
                 <svg ${SVG_ATTRS}>${ICONS.brand}</svg>
             </span>
@@ -193,28 +226,27 @@
                 <span class="brand-sub">${escapeText(sub)}</span>
             </span>
         </a>`;
+    }
 
-        const items = navItems(spec.items);
-        // У гостевых страниц навигация жила в <nav>, у остальных — в
-        // <div class="top-actions">; CSS различает их классами, поэтому обёртка
-        // осталась в конфиге страницы. Но div landmark'ом не был: на рабочих
-        // страницах («Кабинет», «Профиль», «Админ») у списки ориентиров
-        // не появилось ничего, хотя ссылки там те же. Теперь тег один — <nav>,
-        // класс сохранён, поэтому вёрстка не сдвинулась ни на пиксель.
-        const nav = spec.wrapper === "nav"
-            ? `<nav ${spec.id ? `id="${spec.id}" ` : ""}class="nav" aria-label="Навигация страницы">
-                ${items}
-            </nav>`
-            : `<nav class="top-actions" aria-label="Навигация страницы">
-                ${items}
+    function headerInner(spec, sub) {
+        const navId = spec.id || "headerNav";
+        const nav = `<nav${spec.id ? ` id="${spec.id}"` : ` id="headerNav"`} class="header-nav" aria-label="Навигация страницы">
+                ${navItems(spec.items || [], spec.current || "")}
             </nav>`;
 
-        return `<div class="container header-row">
-            ${brand}
-
-            <div class="header-tools">
+        return `<div class="header-inner">
+            <div class="header-bar">
+                ${brandBlock(sub)}
                 ${nav}
-                ${themeButton()}
+                <div class="header-tools">
+                    ${themeButton()}
+                    ${spec.user ? userBox() : ""}
+                    ${spec.logout ? logoutButton() : ""}
+                    <button id="navToggle" class="btn btn-icon nav-toggle" type="button"
+                        aria-label="Открыть меню" aria-expanded="false" aria-controls="${navId}">
+                        ${icon("menu")}
+                    </button>
+                </div>
             </div>
         </div>`;
     }
@@ -229,26 +261,23 @@
         </div>`;
     }
 
-    // ---------- складывание шапки при прокрутке (ADR-0039) ----------
+    // ---------- сжатие шапки при прокрутке (ADR-0039) ----------
     //
-    // Порогов два, а не один: с одним (y > 24) на границе шапку раскладывало и
-    // складывало обратно — само сложение освобождает около 32px документа,
+    // Порогов два, а не один: с одним (y > 24) на границе шапка раскрывалась и
+    // складывалась обратно — само сжатие освобождает высоту документа,
     // содержимое поднимается, прокрутка оказывается ниже порога, и цикл
     // замыкается под колесом, которое человек просто крутит. Разрыв между 24 и
     // 12 больше шага любого тэкпада, поэтому расшатать его нечем.
     const STUCK_ON = 24;
     const STUCK_OFF = 12;
     const STUCK_CLASS = "is-stuck";
+
     // Фактическая высота расправленной шапки пишется в --header-h, из неё CSS
     // считает scroll-padding-block-start — иначе якорный переход (skip-link ведёт
-    // в #main) приземляет первую строку содержимого за прилиплившей полосой.
-    // Числом в CSS эта высота не задаётся: на узком экране ряд действий
-    // переносится, и она зависит от числа пунктов и от длины имени в шапке.
-    //
+    // в #main) приземляет первую строку содержимого за прилипшей шапкой.
     // Снимается она только с расправленной шапки и только когда переход
-    // закончился (.3s в style.css + запас). Замер посреди анимации давал застывшие
-    // промежуточные значения: разложенная шапка 198px, в --header-h записывалось
-    // 162px, и первая строка содержимого после якоря оказывалась накрыта на 24px.
+    // закончился (.3s в style.css + запас): замер посреди анимации давал
+    // застывшие промежуточные значения.
     const MEASURE_AFTER = 360;
 
     function attachScrollCollapse(header) {
@@ -263,7 +292,7 @@
         let timer = 0;
         let lastHeight = -1;
 
-        // В сложенном состоянии высота не пишется вовсе: в переменной остаётся
+        // В сжатом состоянии высота не пишется вовсе: в переменной остаётся
         // расправленная, а завышенная отдача якоря безопасна (остаётся запас),
         // заниженная — накрывает содержимое.
         const publishHeight = () => {
@@ -307,16 +336,52 @@
         publishHeight();
 
         // ResizeObserver — потому что шапка доезжает до своей высоты позже, чем
-        // мы её замеряем. Живой промер на 390px дал --header-h=252 при фактических
-        // 306: в момент attach пункты навигации ещё не перенеслись в три ряда,
-        // а window.resize при этом не стреляет вовсе (окно не менялось).
-        // Отсюда и отставание якоря на 54px. Наблюдатель за самой шапкой ловит
-        // любой её рост — и перенос строк, и подгрузившийся шрифт.
-        //
-        // В jsdom наблюдателя нет, и ветка просто не ставится: раскладки там всё
-        // равно нет, а проверки слушателей прокрутки это не касается.
+        // мы её замеряем. Наблюдатель за самой шапкой ловит любой её рост — и
+        // перенос строк, и подгрузившийся шрифт.
         if (typeof view.ResizeObserver === "function") {
             new view.ResizeObserver(schedulePublish).observe(header);
+        }
+    }
+
+    // ---------- меню на узком экране ----------
+    //
+    // Ссылки шапки прячутся в выпадающий список (CSS под медиазапросом).
+    // aria-expanded держит в курсе скринридер, Escape закрывает список.
+    function attachNavToggle(header) {
+        const toggle = document.getElementById("navToggle");
+        if (!toggle || toggle.dataset.bound) return;
+        toggle.dataset.bound = "1";
+
+        const setOpen = (open) => {
+            header.classList.toggle("nav-open", open);
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+        };
+
+        toggle.addEventListener("click", () => {
+            setOpen(!header.classList.contains("nav-open"));
+        });
+
+        header.querySelectorAll(".header-nav a").forEach((anchor) => {
+            anchor.addEventListener("click", () => setOpen(false));
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape") return;
+            if (!header.classList.contains("nav-open")) return;
+            setOpen(false);
+            toggle.focus();
+        });
+
+        // Переход на широкий экран закрывает список сам: там он и так виден
+        // строкой, а класс .nav-open остался бы висеть в DOM.
+        if (global.matchMedia) {
+            const wide = global.matchMedia("(min-width: 901px)");
+            if (typeof wide.addEventListener === "function") {
+                wide.addEventListener("change", (event) => {
+                    if (event.matches) setOpen(false);
+                });
+            }
         }
     }
 
@@ -337,15 +402,18 @@
                 console.error(`core/layout.js: неизвестный data-layout="${key}" — навигация не отрисуется`);
             }
             header.innerHTML = headerInner(
+                spec || { items: [], title: DEFAULT_TITLE },
                 body.dataset.brandSub || DEFAULT_SUB,
-                spec || { wrapper: "nav", items: [] },
             );
             header.dataset.filled = "1";
         }
 
-        // Слушатель ставится и когда шапка уже нарисована: повторный вызов
-        // render() обязан складывать её ровно так же, как первый.
-        if (header) attachScrollCollapse(header);
+        // Слушатели ставятся и когда шапка уже нарисована: повторный вызов
+        // render() обязан вести себя так же, как первый.
+        if (header) {
+            attachScrollCollapse(header);
+            attachNavToggle(header);
+        }
 
         if (footer && !footer.dataset.filled) {
             footer.innerHTML = footerInner(
@@ -359,7 +427,7 @@
     }
 
     // Рисуем сразу: скрипт подключён в конце <body>, разметка страницы выше него
-    // уже распарсена, а скрипты страниц — ниже и получают готовую шапку.
+    // уже распарсена, а скрипты страниц — ниже и получают готовый каркас.
     render();
 
     global.GS = global.GS || {};

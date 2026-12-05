@@ -6,10 +6,19 @@ function cleanVisitorName(value) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const authLinks = document.getElementById("authLinks");
     const greetingName = document.getElementById("greetingName");
     const visitorName = document.getElementById("visitorName");
     const greetBtn = document.getElementById("greetBtn");
+    const todayLabel = document.getElementById("todayLabel");
+
+    // Подпись над приветствием — сегодняшняя дата. Без JS в ней остаётся
+    // нейтральная строка из HTML, поэтому пустой подписи не бывает.
+    if (todayLabel) {
+        const now = new Date();
+        const weekday = now.toLocaleDateString("ru-RU", { weekday: "long" });
+        const date = now.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+        todayLabel.textContent = `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${date}`;
+    }
 
     let storedName = "";
     try {
@@ -51,16 +60,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         // первую страницу посещением в никуда.
         const user = await GS.fetchJSON("/api/auth/me", { on401: "throw" });
 
-        if (authLinks && user) {
-            // Ссылки относительные — как src у скриптов: под каталогом GitHub
-            // Pages абсолютный "/schedule" уходит в корень домена, где страниц нет.
-            authLinks.innerHTML = `
-                <a href="schedule" class="btn btn-secondary">Расписание</a>
-                <a href="dashboard" class="btn">Личный кабинет</a>
-                <button id="logoutTop" class="btn btn-secondary">Выйти</button>
-            `;
+        if (user) {
+            // Вошедшему главная показывает «Кабинет» в шапке и кнопку выхода
+            // рядом с переключателем темы. Ссылки навигации уже нарисованы
+            // каркасом (core/layout.js), поэтому менять их innerHTML не нужно.
+            const dashboardLink = document.getElementById("indexDashboardLink");
+            if (dashboardLink) dashboardLink.classList.remove("hidden");
 
-            GS.bindLogout("logoutTop", GS.api.homePath());
+            const tools = document.querySelector(".header-tools");
+            if (tools && !document.getElementById("logoutTop")) {
+                tools.insertAdjacentHTML(
+                    "beforeend",
+                    '<button id="logoutTop" class="btn btn-icon header-logout" type="button" aria-label="Выйти" title="Выйти">Выйти</button>',
+                );
+                GS.bindLogout("logoutTop", GS.api.homePath());
+            }
         }
     } catch (error) {
         // Пользователь не авторизован — оставляем ссылки на вход и регистрацию.
